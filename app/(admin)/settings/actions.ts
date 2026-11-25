@@ -17,3 +17,14 @@ export async function setMaintenanceMode(enabled: boolean, message: string): Pro
   revalidatePath("/settings")
   return { error: null }
 }
+
+export async function setUpdatePrompt(enabled: boolean, version: string, message: string): Promise<{ error: string | null }> {
+  const { error } = await supabase.from("app_settings").upsert([
+    { key: "update_prompt_enabled", value: enabled ? "true" : "false" },
+    { key: "update_prompt_version", value: version.trim() },
+    { key: "update_prompt_message", value: message.trim() },
+  ], { onConflict: "key" })
+  if (error) return { error: error.message }
+  revalidatePath("/settings")
+  return { error: null }
+}

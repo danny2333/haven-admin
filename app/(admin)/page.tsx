@@ -11,23 +11,27 @@ async function getStats() {
   const twoDaysAgo = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString().split("T")[0]
   const sevenDaysAgo  = new Date(Date.now() - 7  * 24 * 60 * 60 * 1000).toISOString()
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
+  const toDateStr = (d: Date) => d.toISOString().slice(0, 10)
 
   const [users, posts, waitlist, requests, codes, dailyToday, activeStreaks, newToday, dau, wau, mau] = await Promise.all([
     supabase.from("profiles").select("id", { count: "exact", head: true }),
     supabase.from("posts").select("id", { count: "exact", head: true }),
     supabase.from("waitlist").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("code_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
-    supabase.from("invite_codes").select("id", { count: "exact", head: true }).is("used_by", null),
+    supabase.from("invite_codes").select("id", { count: "exact", head: true }).is("used_by", null).or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`),
     supabase.from("daily_posts").select("id", { count: "exact", head: true }).gte("created_at", todayStart.toISOString()),
     supabase.from("profiles").select("id", { count: "exact", head: true }).gt("current_streak", 0).gte("last_post_date", twoDaysAgo),
     supabase.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", todayStart.toISOString()),
-    supabase.from("profiles").select("id", { count: "exact", head: true }).gte("last_seen_at", todayStart.toISOString()),
-    supabase.from("profiles").select("id", { count: "exact", head: true }).gte("last_seen_at", sevenDaysAgo),
-    supabase.from("profiles").select("id", { count: "exact", head: true }).gte("last_seen_at", thirtyDaysAgo),
+    // Same source as Analytics (user_active_days) so the two pages always agree
+    supabase.from("user_active_days").select("user_id").gte("day", toDateStr(todayStart)),
+    supabase.from("user_active_days").select("user_id").gte("day", toDateStr(new Date(sevenDaysAgo))),
+    supabase.from("user_active_days").select("user_id").gte("day", toDateStr(new Date(thirtyDaysAgo))),
   ])
 
   const val = (res: { count: number | null; error: any }) =>
     res.error ? null : (res.count ?? 0)
+  const distinct = (res: { data: { user_id: string }[] | null; error: any }) =>
+    res.error ? null : new Set((res.data ?? []).map(r => r.user_id)).size
 
   return {
     users:        val(users),
@@ -38,9 +42,9 @@ async function getStats() {
     dailyToday:   val(dailyToday),
     activeStreaks: val(activeStreaks),
     newToday:     val(newToday),
-    dau:          val(dau),
-    wau:          val(wau),
-    mau:          val(mau),
+    dau:          distinct(dau),
+    wau:          distinct(wau),
+    mau:          distinct(mau),
   }
 }
 

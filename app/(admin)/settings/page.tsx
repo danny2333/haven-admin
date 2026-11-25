@@ -2,6 +2,7 @@ import { supabase } from "@/lib/supabase"
 import { revalidatePath } from "next/cache"
 import { getAdminTZ } from "@/lib/date"
 import MaintenanceModeCard from "@/components/MaintenanceModeCard"
+import UpdatePromptCard from "@/components/UpdatePromptCard"
 
 const TIMEZONES = [
   { label: "UTC",                              value: "UTC" },
@@ -65,6 +66,12 @@ export default async function Settings() {
       <div className="flex flex-col gap-4 max-w-lg">
 
         <MaintenanceModeCard initialEnabled={maintenanceEnabled} initialMessage={maintenanceMessage} />
+
+        <UpdatePromptCard
+          initialEnabled={settingsMap.update_prompt_enabled === "true"}
+          initialVersion={settingsMap.update_prompt_version ?? "3.1.0"}
+          initialMessage={settingsMap.update_prompt_message ?? "We've made some improvements. Update now to get the latest Haven."}
+        />
 
         {/* Timezone picker */}
         <div className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-2xl p-6">
