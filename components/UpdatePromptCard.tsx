@@ -44,8 +44,9 @@ export default function UpdatePromptCard({
         </span>
       </div>
       <p className="text-gray-500 text-sm mb-4">
-        Tells people on an older version to update, with a button to the App Store. Each person sees it once
-        per version, the next time they open the app. Anyone already on this version never sees it.
+        Tells people on an older version to update, with a button to the App Store. Shows the next time they
+        open the app; if they tap Later it reminds them again on an open the next day, until they update.
+        Anyone already on this version never sees it.
       </p>
 
       <label htmlFor="update-version" className="block text-gray-400 text-xs font-bold uppercase tracking-wide mb-1.5">
