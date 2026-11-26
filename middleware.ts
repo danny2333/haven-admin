@@ -6,6 +6,10 @@ export function middleware(req: NextRequest) {
   // Let login page through
   if (pathname.startsWith("/login")) return NextResponse.next()
 
+  // Public: invite landing pages + the icons their link previews use
+  if (pathname.startsWith("/join/")) return NextResponse.next()
+  if (["/icon-512", "/icon-192", "/apple-icon", "/icon"].includes(pathname)) return NextResponse.next()
+
   // Check for admin session cookie — fail closed if env var is missing
   const session = req.cookies.get("haven_admin")?.value
   const validToken = process.env.ADMIN_SESSION_TOKEN
