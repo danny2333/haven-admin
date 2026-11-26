@@ -303,7 +303,7 @@ export async function sendReengagementEmail({
   name: string
   userId: string
 }) {
-  const unsubscribeUrl = `https://haven-admin-three.vercel.app/api/unsubscribe-reengagement?user=${userId}`
+  const unsubscribeUrl = `https://havenforwomen.net/api/unsubscribe-reengagement?user=${userId}`
 
   const html = `
 <!DOCTYPE html>
@@ -417,7 +417,7 @@ export async function sendReportNotificationEmail({
                 </td></tr>
               </table>
 
-              <a href="https://haven-admin.vercel.app/reports" style="display:inline-block;background:#e378ac;color:#fff;font-weight:700;font-size:14px;padding:12px 24px;border-radius:12px;text-decoration:none;">
+              <a href="https://havenforwomen.net/reports" style="display:inline-block;background:#e378ac;color:#fff;font-weight:700;font-size:14px;padding:12px 24px;border-radius:12px;text-decoration:none;">
                 Review in Admin →
               </a>
             </td>

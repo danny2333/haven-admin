@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
             </td></tr>
           </table>
 
-          <a href="https://haven-admin.vercel.app/users" style="display:inline-block;background:#e378ac;color:#fff;font-weight:700;font-size:14px;padding:12px 24px;border-radius:12px;text-decoration:none;">
+          <a href="https://havenforwomen.net/users" style="display:inline-block;background:#e378ac;color:#fff;font-weight:700;font-size:14px;padding:12px 24px;border-radius:12px;text-decoration:none;">
             View in Admin →
           </a>
         </td></tr>
