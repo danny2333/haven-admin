@@ -1,4 +1,5 @@
 import CodesTable from "@/components/CodesTable"
+import Link from "next/link"
 import { supabase } from "@/lib/supabase"
 import { revalidatePath } from "next/cache"
 
@@ -56,10 +57,13 @@ async function deleteAllExpired() {
 }
 
 export default async function Codes() {
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
   const [
     { data: rawCodes, error },
     { count: unusedCount },
     { count: usedCount },
+    { data: inviteEvents, error: eventsError },
+    { count: memberCount },
   ] = await Promise.all([
     supabase
       .from("invite_codes")
@@ -68,6 +72,8 @@ export default async function Codes() {
       .limit(500),
     supabase.from("invite_codes").select("id", { count: "exact", head: true }).is("used_by", null).gte("expires_at", new Date().toISOString()),
     supabase.from("invite_codes").select("id", { count: "exact", head: true }).not("used_by", "is", null),
+    supabase.from("invite_events").select("event").gte("created_at", thirtyDaysAgo).limit(5000),
+    supabase.from("profiles").select("id", { count: "exact", head: true }),
   ])
 
   if (error) console.error("Codes query error:", error)
@@ -99,8 +105,52 @@ export default async function Codes() {
   // so the count shown always matches what the button actually deletes.
   const expiredCount = codes.filter((c: any) => !c.used_at && c.expires_at && c.expires_at < now).length
 
+  // ── Invite growth (last 30 days) ──
+  const countEvent = (e: string) => eventsError ? null : (inviteEvents ?? []).filter((r: any) => r.event === e).length
+  const shared30 = countEvent("shared")
+  const prompts30 = countEvent("prompt_shown")
+  const joined30 = codes.filter((c: any) => c.creator && c.used_at && c.used_at >= thirtyDaysAgo).length
+  const inviterCounts: Record<string, { username: string; n: number }> = {}
+  for (const c of codes as any[]) {
+    if (!c.creator || !c.used_at) continue
+    inviterCounts[c.creator.id] ??= { username: c.creator.username, n: 0 }
+    inviterCounts[c.creator.id].n++
+  }
+  const topInviters = Object.entries(inviterCounts).sort((a, b) => b[1].n - a[1].n).slice(0, 5)
+  const invitersCount = Object.keys(inviterCounts).length
+  const growthStats = [
+    { label: "Invites shared", sub: "last 30 days", value: shared30 === null ? "—" : String(shared30) },
+    { label: "Friends joined", sub: "last 30 days", value: String(joined30) },
+    { label: "Share → join", sub: "last 30 days", value: shared30 ? `${Math.round((joined30 / shared30) * 100)}%` : "—" },
+    { label: "Members who invited", sub: "all time", value: `${invitersCount}/${memberCount ?? 0}` },
+  ]
+
   return (
     <div>
+      <div className="mb-8">
+        <p className="text-gray-500 text-xs uppercase tracking-wide font-bold mb-3">Invite growth</p>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+          {growthStats.map(s => (
+            <div key={s.label} className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-2xl p-5">
+              <p className="text-gray-500 text-xs font-bold mb-1">{s.label} <span className="font-normal text-gray-600">· {s.sub}</span></p>
+              <p className="text-white text-3xl font-black">{s.value}</p>
+            </div>
+          ))}
+        </div>
+        <div className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-2xl p-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+          <span className="text-gray-500 font-bold">Top inviters</span>
+          {topInviters.length === 0 && <span className="text-gray-600">No codes used yet</span>}
+          {topInviters.map(([id, t]) => (
+            <Link key={id} href={`/users/${id}`} className="text-[#e378ac] font-semibold hover:underline">
+              @{t.username} <span className="text-gray-400 font-normal">· {t.n}</span>
+            </Link>
+          ))}
+          {prompts30 !== null && (
+            <span className="text-gray-600 ml-auto text-xs">{prompts30} invite prompts shown in the app (30 days)</span>
+          )}
+        </div>
+      </div>
+
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="text-2xl font-black text-white mb-1">Invite Codes</h2>
