@@ -13,7 +13,7 @@ async function getStats() {
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
   const toDateStr = (d: Date) => d.toISOString().slice(0, 10)
 
-  const [users, posts, waitlist, requests, codes, dailyToday, activeStreaks, newToday, dau, wau, mau] = await Promise.all([
+  const [users, posts, waitlist, requests, codes, dailyToday, activeStreaks, newToday, dau, wau, mau, pushOn] = await Promise.all([
     supabase.from("profiles").select("id", { count: "exact", head: true }),
     supabase.from("posts").select("id", { count: "exact", head: true }),
     supabase.from("waitlist").select("id", { count: "exact", head: true }).eq("status", "pending"),
@@ -26,6 +26,7 @@ async function getStats() {
     supabase.from("user_active_days").select("user_id").gte("day", toDateStr(todayStart)),
     supabase.from("user_active_days").select("user_id").gte("day", toDateStr(new Date(sevenDaysAgo))),
     supabase.from("user_active_days").select("user_id").gte("day", toDateStr(new Date(thirtyDaysAgo))),
+    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("push_status", "granted"),
   ])
 
   const val = (res: { count: number | null; error: any }) =>
@@ -45,6 +46,7 @@ async function getStats() {
     dau:          distinct(dau),
     wau:          distinct(wau),
     mau:          distinct(mau),
+    pushOn:       val(pushOn),
   }
 }
 
@@ -57,6 +59,7 @@ export default async function Dashboard() {
     { label: "Daily Active Users",   value: stats.dau,          color: "text-emerald-400" },
     { label: "Weekly Active Users",  value: stats.wau,          color: "text-emerald-400" },
     { label: "Monthly Active Users", value: stats.mau,          color: "text-emerald-400" },
+    { label: "Notifications On",   value: stats.pushOn === null || stats.users === null ? null : `${stats.pushOn}/${stats.users}`, color: "text-emerald-400" },
     { label: "Total Posts",        value: stats.posts,        color: "text-purple-400" },
     { label: "Stories Today",      value: stats.dailyToday,   color: "text-orange-400" },
     { label: "Active Streaks",     value: stats.activeStreaks, color: "text-yellow-400" },

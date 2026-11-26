@@ -74,6 +74,7 @@ const FILTERS = [
   { label: "Recent",          value: "recent" },
   { label: "Banned",          value: "banned" },
   { label: "Suspended",       value: "suspended" },
+  { label: "Notifs Off",      value: "push_off" },
 ]
 
 export default async function Users({ searchParams }: { searchParams: { q?: string; filter?: string } }) {
@@ -97,6 +98,8 @@ export default async function Users({ searchParams }: { searchParams: { q?: stri
   if (filter === "suspended")    query = query.not("suspended_until", "is", null).gt("suspended_until", new Date().toISOString())
   if (filter === "active_today") query = query.gte("last_seen_at", todayStart.toISOString())
   if (filter === "active_week")  query = query.gte("last_seen_at", sevenDaysAgo)
+  // No status yet = hasn't opened the updated app, so treat as off
+  if (filter === "push_off")     query = query.or("push_status.is.null,push_status.neq.granted")
 
   // Most-recently-active first when looking at activity, newest-signup first otherwise
   query = filter === "active_today" || filter === "active_week"
