@@ -8,6 +8,9 @@ export function middleware(req: NextRequest) {
 
   // Public: invite landing pages + the icons their link previews use
   if (pathname.startsWith("/join/")) return NextResponse.next()
+  // Public share pages (Instagram cards) + Universal Links file
+  if (pathname.startsWith("/u/") || pathname.startsWith("/p/")) return NextResponse.next()
+  if (pathname === "/aasa" || pathname === "/.well-known/apple-app-site-association") return NextResponse.next()
   if (["/icon-512", "/icon-192", "/apple-icon", "/icon"].includes(pathname)) return NextResponse.next()
 
   // Check for admin session cookie — fail closed if env var is missing
