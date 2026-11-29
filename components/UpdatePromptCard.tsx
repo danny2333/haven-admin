@@ -23,7 +23,7 @@ export default function UpdatePromptCard({
   const validVersion = /^\d+(\.\d+){0,2}$/.test(version.trim())
 
   const save = async (nextEnabled: boolean) => {
-    if (nextEnabled && !validVersion) { setError("Enter the App Store version, like 3.1.0"); return }
+    if (nextEnabled && !validVersion) { setError("Enter the App Store version, like 3.3.0"); return }
     setSubmitting(true)
     setError(null)
     setSaved(false)
@@ -57,7 +57,7 @@ export default function UpdatePromptCard({
         value={version}
         onChange={e => setVersion(e.target.value)}
         disabled={submitting}
-        placeholder="3.1.0"
+        placeholder="3.3.0"
         className="w-full bg-[#0f0f0f] border border-[#2a2a2a] rounded-xl px-4 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[#e378ac] transition mb-4 disabled:opacity-50"
       />
 

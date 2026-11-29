@@ -75,7 +75,7 @@ export default async function Settings() {
 
         <UpdatePromptCard
           initialEnabled={settingsMap.update_prompt_enabled === "true"}
-          initialVersion={settingsMap.update_prompt_version ?? "3.1.0"}
+          initialVersion={settingsMap.update_prompt_version ?? "3.3.0"}
           initialMessage={settingsMap.update_prompt_message ?? "We've made some improvements. Update now to get the latest Haven."}
         />
 
