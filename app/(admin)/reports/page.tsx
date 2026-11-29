@@ -35,7 +35,7 @@ export default async function Reports() {
       ? supabase.from("profiles").select("id, username, email").in("id", userIds)
       : Promise.resolve({ data: [] }),
     postIds.length > 0
-      ? supabase.from("posts").select("id, content, image_url, is_anonymous, user_id, profiles(username)").in("id", postIds)
+      ? supabase.from("posts").select("id, content, image_url, is_anonymous, user_id, video_id, profiles(username)").in("id", postIds)
       : Promise.resolve({ data: [] }),
     messageIds.length > 0
       ? supabase.from("messages").select("id, content, image_url, sender_id").in("id", messageIds)
@@ -49,7 +49,7 @@ export default async function Reports() {
   for (const p of profiles ?? []) profileMap[p.id] = { username: p.username, email: p.email }
 
   const postMap: Record<string, any> = {}
-  for (const p of reportedPosts ?? []) postMap[p.id] = { content: p.content, image_url: p.image_url ?? null, is_anonymous: p.is_anonymous, username: (p.profiles as any)?.username ?? null }
+  for (const p of reportedPosts ?? []) postMap[p.id] = { content: p.content, image_url: p.image_url ?? null, is_anonymous: p.is_anonymous, username: (p.profiles as any)?.username ?? null, video_id: (p as any).video_id ?? null }
 
   const messageMap: Record<string, any> = {}
   for (const m of reportedMessages ?? []) messageMap[m.id] = { content: m.content, image_url: m.image_url ?? null, sender_id: m.sender_id }

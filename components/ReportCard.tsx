@@ -154,7 +154,7 @@ type Props = {
   report: any
   reporter?: { username: string; email: string }
   reported?: { username: string; email: string }
-  postContent?: { content: string | null; image_url: string | null; is_anonymous: boolean; username: string | null } | null
+  postContent?: { content: string | null; image_url: string | null; is_anonymous: boolean; username: string | null; video_id?: string | null } | null
   messageContent?: { content: string | null; image_url: string | null; sender_id: string } | null
   communityPostContent?: { title: string | null; content: string | null; image_url: string | null; username: string | null; community: string | null } | null
   replyContent?: { text: string | null; voice_url: string | null; username: string | null } | null
@@ -424,6 +424,11 @@ export default function ReportCard({
               <div className="flex items-center gap-2 mb-2">
                 <p className="text-gray-500 text-xs uppercase tracking-wide">Reported post</p>
                 {postContent.is_anonymous && <span className="text-xs px-2 py-0.5 rounded-full bg-purple-400/10 text-purple-400">anonymous</span>}
+                {postContent.video_id && (
+                  <a href="/blooms?view=reported" className="text-xs px-2 py-0.5 rounded-full bg-[#e378ac]/15 text-[#e378ac] font-bold hover:underline">
+                    🎬 bloom · watch &amp; manage
+                  </a>
+                )}
                 {parseTextCard(postContent.image_url) && <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-400/10 text-indigo-400">text card</span>}
               </div>
               <p className="text-xs text-[#e378ac] font-bold mb-2">Real author: @{postContent.username ?? reported?.username ?? "unknown"}</p>
