@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache"
 import { getAdminTZ } from "@/lib/date"
 import MaintenanceModeCard from "@/components/MaintenanceModeCard"
 import UpdatePromptCard from "@/components/UpdatePromptCard"
+import BloomsCard from "@/components/BloomsCard"
 
 const TIMEZONES = [
   { label: "UTC",                              value: "UTC" },
@@ -66,6 +67,11 @@ export default async function Settings() {
       <div className="flex flex-col gap-4 max-w-lg">
 
         <MaintenanceModeCard initialEnabled={maintenanceEnabled} initialMessage={maintenanceMessage} />
+
+        <BloomsCard
+          initialEnabled={settingsMap.blooms_enabled === "true"}
+          initialTesters={settingsMap.blooms_testers ?? ""}
+        />
 
         <UpdatePromptCard
           initialEnabled={settingsMap.update_prompt_enabled === "true"}

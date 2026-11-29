@@ -18,6 +18,17 @@ export async function setMaintenanceMode(enabled: boolean, message: string): Pro
   return { error: null }
 }
 
+export async function setBloomsSettings(enabled: boolean, testers: string): Promise<{ error: string | null }> {
+  const clean = testers.split(/[\s,]+/).map(t => t.trim().replace(/^@/, "").toLowerCase()).filter(Boolean).join(", ")
+  const { error } = await supabase.from("app_settings").upsert([
+    { key: "blooms_enabled", value: enabled ? "true" : "false" },
+    { key: "blooms_testers", value: clean },
+  ], { onConflict: "key" })
+  if (error) return { error: error.message }
+  revalidatePath("/settings")
+  return { error: null }
+}
+
 export async function setUpdatePrompt(enabled: boolean, version: string, message: string): Promise<{ error: string | null }> {
   const { error } = await supabase.from("app_settings").upsert([
     { key: "update_prompt_enabled", value: enabled ? "true" : "false" },
