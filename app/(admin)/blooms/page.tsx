@@ -101,10 +101,10 @@ export default async function BloomsAdmin({ searchParams }: { searchParams: { vi
   const failed = (uploads ?? []).filter(u => u.status === "failed")
 
   const cards = [
-    { label: "Blooms", value: rows.filter(r => !r.hidden).length, sub: `${list.filter(p => p.created_at >= d7).length} this week` },
+    { label: "Peeks", value: rows.filter(r => !r.hidden).length, sub: `${list.filter(p => p.created_at >= d7).length} this week` },
     { label: "Views", value: views30.length, sub: "last 30 days" },
     { label: "Watch time", value: `${Math.round(watch30 / 60)} min`, sub: "last 30 days" },
-    { label: "Avg watched", value: pcts.length ? `${Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length)}%` : "—", sub: "per Bloom" },
+    { label: "Avg watched", value: pcts.length ? `${Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length)}%` : "—", sub: "per Peek" },
     { label: "Bunny plays", value: bunny ? bunny.views : "—", sub: bunny ? `${Math.round(bunny.watchSeconds / 60)} min watched` : "couldn't load" },
     { label: "Uploads", value: stuck.length, sub: `${failed.length} failed (30 days)` },
   ]
@@ -114,7 +114,7 @@ export default async function BloomsAdmin({ searchParams }: { searchParams: { vi
       <div className="flex items-start justify-between gap-4 mb-6 flex-wrap">
         <div>
           <h2 className="text-2xl font-black text-white mb-1">
-            <span style={{ fontFamily: "Poppins, system-ui, sans-serif" }} className="lowercase">blooms</span>
+            <span style={{ fontFamily: "Poppins, system-ui, sans-serif" }} className="lowercase">peeks</span>
           </h2>
           <p className="text-gray-500 text-sm">Short videos on Bunny Stream</p>
         </div>

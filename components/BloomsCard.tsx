@@ -11,7 +11,7 @@ export default function BloomsCard({ initialEnabled, initialTesters }: { initial
   const [msg, setMsg] = useState<string | null>(null)
 
   const save = async (nextEnabled: boolean) => {
-    if (nextEnabled && !enabled && !confirm("Turn Blooms on for everyone? Every member will be able to post videos.")) return
+    if (nextEnabled && !enabled && !confirm("Turn Peeks on for everyone? Every member will be able to post videos.")) return
     setBusy(true)
     setMsg(null)
     const { error } = await setBloomsSettings(nextEnabled, testers)
@@ -26,14 +26,14 @@ export default function BloomsCard({ initialEnabled, initialTesters }: { initial
     <div className={`bg-[#1a1a1a] border rounded-2xl p-6 ${enabled ? "border-[#e378ac]/40" : "border-[#2a2a2a]"}`}>
       <div className="flex items-center justify-between mb-1">
         <p className="font-bold text-white">
-          <span style={{ fontFamily: "Poppins, system-ui, sans-serif" }} className="lowercase">blooms</span> (videos)
+          <span style={{ fontFamily: "Poppins, system-ui, sans-serif" }} className="lowercase">peeks</span> (videos)
         </p>
         <span className={`text-xs px-2.5 py-1 rounded-full font-bold ${enabled ? "bg-[#e378ac]/15 text-[#e378ac]" : "bg-white/5 text-gray-400"}`}>
           {enabled ? "Everyone can post" : "Soft launch"}
         </span>
       </div>
       <p className="text-gray-500 text-sm mb-4">
-        Everyone can always watch Blooms. While this is off, only ambassadors and the testers below can post them.
+        Everyone can always watch Peeks. While this is off, only ambassadors and the testers below can post them.
         Takes effect within about a minute.
       </p>
 

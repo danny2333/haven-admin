@@ -426,7 +426,7 @@ export default function ReportCard({
                 {postContent.is_anonymous && <span className="text-xs px-2 py-0.5 rounded-full bg-purple-400/10 text-purple-400">anonymous</span>}
                 {postContent.video_id && (
                   <a href="/blooms?view=reported" className="text-xs px-2 py-0.5 rounded-full bg-[#e378ac]/15 text-[#e378ac] font-bold hover:underline">
-                    🎬 bloom · watch &amp; manage
+                    🎬 peek · watch &amp; manage
                   </a>
                 )}
                 {parseTextCard(postContent.image_url) && <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-400/10 text-indigo-400">text card</span>}

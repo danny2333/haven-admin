@@ -35,7 +35,7 @@ export default function BloomRow({ b }: { b: BloomRowData }) {
   const [err, setErr] = useState<string | null>(null)
 
   const onDelete = async () => {
-    if (!confirm(`Delete this Bloom by @${b.username} for good? The video is removed from Bunny too. This can't be undone.`)) return
+    if (!confirm(`Delete this Peek by @${b.username} for good? The video is removed from Bunny too. This can't be undone.`)) return
     setBusy(true)
     const { error } = await deleteBloom(b.videoId)
     setBusy(false)
@@ -62,7 +62,7 @@ export default function BloomRow({ b }: { b: BloomRowData }) {
               src={`https://iframe.mediadelivery.net/embed/${LIBRARY_ID}/${b.videoId}?autoplay=true&preload=true`}
               className="absolute inset-0 w-full h-full border-0"
               allow="autoplay; encrypted-media; picture-in-picture"
-              title={`Bloom by ${b.username}`}
+              title={`Peek by ${b.username}`}
             />
           </div>
         ) : (
@@ -70,7 +70,7 @@ export default function BloomRow({ b }: { b: BloomRowData }) {
             type="button"
             onClick={() => setPlaying(true)}
             className="relative block w-[150px] h-[266px] rounded-xl overflow-hidden bg-black group"
-            aria-label="Play bloom"
+            aria-label="Play peek"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`${CDN}/${b.videoId}/thumbnail.jpg`} alt="" className="w-full h-full object-cover" />
