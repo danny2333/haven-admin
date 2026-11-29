@@ -11,6 +11,7 @@ const NAV = [
   { href: "/posts",        label: "Posts",          icon: "🌸" },
   { href: "/dailies",      label: "Stories",        icon: "☀️" },
   { href: "/blooms",       label: "Peeks",          icon: "🎬" },
+  { href: "/music",        label: "Music",          icon: "🎵" },
   { href: "/journal",      label: "Journal",        icon: "📓" },
   { href: "/communities",  label: "Communities",    icon: "🏘️" },
   { href: "/reports",      label: "Reports",        icon: "🚨", countKey: "reports" },
