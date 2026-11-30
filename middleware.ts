@@ -10,6 +10,8 @@ export function middleware(req: NextRequest) {
   if (pathname.startsWith("/join/")) return NextResponse.next()
   // Public share pages (Instagram cards) + Universal Links file
   if (pathname.startsWith("/u/") || pathname.startsWith("/p/")) return NextResponse.next()
+  // Public: "Verify my email" landing page from the signup email
+  if (pathname === "/verify") return NextResponse.next()
   if (pathname === "/aasa" || pathname === "/.well-known/apple-app-site-association") return NextResponse.next()
   if (["/icon-512", "/icon-192", "/apple-icon", "/icon"].includes(pathname)) return NextResponse.next()
 
