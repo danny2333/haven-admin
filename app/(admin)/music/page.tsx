@@ -2,6 +2,7 @@
 import { supabase } from "@/lib/supabase"
 import MusicUploadForm from "@/components/MusicUploadForm"
 import MusicTrackRow from "@/components/MusicTrackRow"
+import WaveformBackfill from "@/components/WaveformBackfill"
 
 export const dynamic = "force-dynamic"
 
@@ -24,6 +25,8 @@ export default async function MusicAdmin() {
       {error && <p className="text-red-400 text-sm mb-4">Run the music SQL first ({error.message}).</p>}
 
       <MusicUploadForm />
+
+      <WaveformBackfill tracks={list.filter(t => !Array.isArray(t.waveform) || !t.waveform.length).map(t => ({ id: t.id, title: t.title, url: t.url }))} />
 
       <div className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-2xl overflow-hidden mt-6">
         {list.length === 0 && <p className="px-5 py-10 text-center text-gray-600">No songs yet. Add your first one above.</p>}

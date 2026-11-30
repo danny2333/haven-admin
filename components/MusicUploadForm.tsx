@@ -2,6 +2,7 @@
 import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { prepareTrackUpload, saveTrack } from "@/app/(admin)/music/actions"
+import { waveformFromBuffer } from "@/lib/waveform"
 
 const MOODS = ["soft", "lofi", "upbeat", "cozy", "cinematic", "funny", "romantic", "hype"]
 
@@ -34,6 +35,8 @@ export default function MusicUploadForm() {
     if (!file || !file.size) { setBusy(false); setMsg("Choose an audio file"); return }
     if (file.size > 25 * 1024 * 1024) { setBusy(false); setMsg("Keep files under 25 MB"); return }
     if (lic !== "CC0" && !credit.trim()) { setBusy(false); setMsg("This license needs a credit line"); return }
+    // Waveform for the app's "which part plays" picker
+    const waveform = await file.arrayBuffer().then(b => waveformFromBuffer(b)).catch(() => null)
     const prep = await prepareTrackUpload(title, mood, file.name.split(".").pop() || "mp3")
     if (prep.error || !prep.signedUrl || !prep.path) { setBusy(false); setMsg(prep.error || "Couldn't start upload"); return }
     // Straight to storage (not through Vercel)
@@ -41,7 +44,7 @@ export default function MusicUploadForm() {
     if (!put.ok) { setBusy(false); setMsg("Upload failed. Try again."); return }
     const { error } = await saveTrack({
       path: prep.path, title, mood, license: lic, credit,
-      artist: String(fd.get("artist") || ""), sourceUrl: String(fd.get("source_url") || ""), duration,
+      artist: String(fd.get("artist") || ""), sourceUrl: String(fd.get("source_url") || ""), duration, waveform,
     })
     setBusy(false)
     if (error) { setMsg(error); return }

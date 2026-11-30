@@ -19,12 +19,13 @@ export async function prepareTrackUpload(title: string, mood: string, ext: strin
 
 export async function saveTrack(input: {
   path: string; title: string; artist?: string; mood: string; license: string; credit?: string; sourceUrl?: string; duration?: number | null
+  waveform?: number[] | null
 }): Promise<{ error: string | null }> {
   const { path, title, mood, license } = input
   if (!MOODS.includes(mood)) return { error: "Pick a mood" }
   if (license !== "CC0" && !input.credit?.trim()) return { error: "This license needs a credit line" }
   const { data: pub } = supabase.storage.from("music").getPublicUrl(path)
-  const { error } = await supabase.from("music_tracks").insert({
+  const row: Record<string, unknown> = {
     title: title.trim(),
     artist: input.artist?.trim() || null,
     mood,
@@ -33,12 +34,27 @@ export async function saveTrack(input: {
     source_url: input.sourceUrl?.trim() || null,
     duration: input.duration || null,
     url: pub.publicUrl,
-  })
+  }
+  if (input.waveform?.length) row.waveform = input.waveform
+  let { error } = await supabase.from("music_tracks").insert(row)
+  // Waveform column not added yet: save the song without it
+  if (error && row.waveform && /waveform/.test(error.message)) {
+    delete row.waveform
+    ;({ error } = await supabase.from("music_tracks").insert(row))
+  }
   if (error) {
     await supabase.storage.from("music").remove([path])
     return { error: error.message }
   }
   revalidatePath("/music")
+  return { error: null }
+}
+
+export async function setTrackWaveform(id: string, waveform: number[]): Promise<{ error: string | null }> {
+  if (!Array.isArray(waveform) || waveform.length < 10 || waveform.length > 400) return { error: "Bad waveform" }
+  const clean = waveform.map(v => Math.max(0, Math.min(1, Number(v) || 0)))
+  const { error } = await supabase.from("music_tracks").update({ waveform: clean }).eq("id", id)
+  if (error) return { error: /waveform/.test(error.message) ? "Run scratch/music-waveform.sql first" : error.message }
   return { error: null }
 }
 
