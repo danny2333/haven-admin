@@ -71,19 +71,27 @@ export default async function StoriesPage({ searchParams }: { searchParams: { vi
   const page = Math.max(1, parseInt(searchParams.page ?? "1", 10) || 1)
   const now = new Date().toISOString()
 
-  let query = supabase
-    .from("daily_posts")
-    .select(`
-      id, content, image_url, created_at, expires_at, user_id, shared_post_id,
-      profiles:user_id(username, display_name, avatar_url),
-      shared_post:shared_post_id(content, image_url, profiles:user_id(username))
-    `)
-    .order("created_at", { ascending: false })
-  if (view === "live") query = query.gt("expires_at", now)
-  else query = query.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1)
+  // audience = "private" for Private stories (only her chosen list can see them).
+  // Older databases don't have the column yet, so fall back without it.
+  const page_ = (q: any) => view === "live" ? q.gt("expires_at", now) : q.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1)
+  const storyQuery = (withAudience: boolean): any => withAudience
+    ? page_(supabase.from("daily_posts").select(`
+        id, content, image_url, created_at, expires_at, user_id, shared_post_id, audience,
+        profiles:user_id(username, display_name, avatar_url),
+        shared_post:shared_post_id(content, image_url, profiles:user_id(username))
+      `).order("created_at", { ascending: false }))
+    : page_(supabase.from("daily_posts").select(`
+        id, content, image_url, created_at, expires_at, user_id, shared_post_id,
+        profiles:user_id(username, display_name, avatar_url),
+        shared_post:shared_post_id(content, image_url, profiles:user_id(username))
+      `).order("created_at", { ascending: false }))
+  const loadStories = async (): Promise<{ data: any[] | null }> => {
+    const first = await storyQuery(true)
+    return first.error ? await storyQuery(false) : first
+  }
 
   const [{ data: stories }, { count: liveCount }, { count: totalCount }, { count: chapterCount }] = await Promise.all([
-    query,
+    loadStories(),
     supabase.from("daily_posts").select("id", { count: "exact", head: true }).gt("expires_at", now),
     supabase.from("daily_posts").select("id", { count: "exact", head: true }),
     supabase.from("story_highlights").select("id", { count: "exact", head: true }),
@@ -195,6 +203,9 @@ export default async function StoriesPage({ searchParams }: { searchParams: { vi
                       )}
                       {isRepost && (
                         <span className="bg-sky-400/10 text-sky-300 text-[10px] font-black px-2 py-0.5 rounded-full tracking-wide border border-sky-400/20">REPOST</span>
+                      )}
+                      {(story as any).audience === "private" && (
+                        <span className="bg-purple-400/10 text-purple-300 text-[10px] font-black px-2 py-0.5 rounded-full tracking-wide border border-purple-400/30" title="Only people on their Private story list can see this">🔒 PRIVATE</span>
                       )}
                       {chapters.map(c => (
                         <span key={c} className="bg-amber-400/10 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-400/20" title="Public on their profile">

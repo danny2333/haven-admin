@@ -50,6 +50,10 @@ export default async function Analytics() {
     { data: activeToday },
     { data: activeWeek },
     { data: activeMonth },
+    { count: totalPeeks },
+    { count: totalReposts },
+    { count: privateStories },
+    { data: privateListOwners },
   ] = await Promise.all([
     supabase.from("profiles").select("id, date_of_birth, location, interests, is_student, created_at").limit(5000),
     supabase.from("posts").select("id", { count: "exact", head: true }),
@@ -60,7 +64,13 @@ export default async function Analytics() {
     supabase.from("user_active_days").select("user_id").gte("day", toDateStr(todayStart)),
     supabase.from("user_active_days").select("user_id").gte("day", toDateStr(weekStart)),
     supabase.from("user_active_days").select("user_id").gte("day", toDateStr(monthStart)),
+    supabase.from("posts").select("id", { count: "exact", head: true }).not("video_id", "is", null),
+    supabase.from("reposts").select("post_id", { count: "exact", head: true }),
+    // 0 until scratch/private_stories.sql has been run
+    supabase.from("daily_posts").select("id", { count: "exact", head: true }).eq("audience", "private"),
+    supabase.from("story_audience").select("owner_id").limit(10000),
   ])
+  const privateListUsers = new Set((privateListOwners ?? []).map((r: any) => r.owner_id)).size
 
   const dau = new Set((activeToday ?? []).map(r => r.user_id)).size
   const wau = new Set((activeWeek ?? []).map(r => r.user_id)).size
@@ -128,6 +138,10 @@ export default async function Analytics() {
           { label: "Total posts",    value: (totalPosts ?? 0).toLocaleString() },
           // All-time: stories are kept (archive + Chapters) since Nov 2026.
           { label: "Stories (all time)", value: (totalDailies ?? 0).toLocaleString() },
+          { label: "Peeks (all time)", value: (totalPeeks ?? 0).toLocaleString() },
+          { label: "Reposts", value: (totalReposts ?? 0).toLocaleString() },
+          { label: "Private stories", value: (privateStories ?? 0).toLocaleString() },
+          { label: "Using a Private story list", value: privateListUsers.toLocaleString() },
           { label: "Students",       value: `${studentCount} (${pct(studentCount)}%)` },
           { label: "Non-students",   value: `${nonStudentCount} (${pct(nonStudentCount)}%)` },
         ].map(stat => (

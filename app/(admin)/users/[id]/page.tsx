@@ -256,9 +256,11 @@ export default async function UserDetail({ params }: { params: { id: string } })
     .order("requested_at", { ascending: false })
 
   // Get follower / following counts
-  const [{ count: followerCount }, { count: followingCount }] = await Promise.all([
+  const [{ count: followerCount }, { count: followingCount }, { count: repostCount }, { count: privateListCount }] = await Promise.all([
     supabase.from("follows").select("follower_id", { count: "exact", head: true }).eq("following_id", id),
     supabase.from("follows").select("following_id", { count: "exact", head: true }).eq("follower_id", id),
+    supabase.from("reposts").select("post_id", { count: "exact", head: true }).eq("user_id", id),
+    supabase.from("story_audience").select("member_id", { count: "exact", head: true }).eq("owner_id", id),
   ])
 
   // Check if they came via waitlist approval
@@ -534,6 +536,23 @@ export default async function UserDetail({ params }: { params: { id: string } })
               <p className="text-2xl font-black text-teal-400">{followingCount ?? 0}</p>
               <p className="text-gray-600 text-xs">Following</p>
             </div>
+            <div>
+              <p className="text-2xl font-black text-sky-300">{repostCount ?? 0}</p>
+              <p className="text-gray-600 text-xs">Reposts made</p>
+            </div>
+            <div>
+              <p className="text-2xl font-black text-purple-300">{privateListCount ?? 0}</p>
+              <p className="text-gray-600 text-xs">On Private story list</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2 mt-4 justify-center text-[11px] font-bold">
+            <span className={(user as any).allow_reposts === false ? "text-gray-500" : "text-green-400"}>
+              {(user as any).allow_reposts === false ? "Reposts off" : "Allows reposts"}
+            </span>
+            <span className="text-gray-700">·</span>
+            <span className={(user as any).show_reposts === false ? "text-gray-500" : "text-green-400"}>
+              {(user as any).show_reposts === false ? "Reposts tab hidden" : "Reposts tab shown"}
+            </span>
           </div>
         </div>
       </div>
