@@ -1,6 +1,7 @@
 "use server"
 
 import { supabase } from "@/lib/supabase"
+import { withAnonReplyAuthors } from "@/lib/anonAuthors"
 
 export type PostReply = {
   id: string
@@ -28,7 +29,9 @@ export async function getPostReplies(postId: string): Promise<{ data: PostReply[
 
   if (error) return { data: [], error: error.message }
 
-  const replies = (data ?? []).map((r: any) => ({
+  // newer anonymous replies hide their author in the table; put the real one back
+  const withAuthors = await withAnonReplyAuthors((data ?? []) as any[])
+  const replies = withAuthors.map((r: any) => ({
     id: r.id,
     content: r.content,
     voice_url: r.voice_url,

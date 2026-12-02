@@ -6,6 +6,7 @@ import PostViewModal from "@/components/PostViewModal"
 import SendEmailModal from "@/components/SendEmailModal"
 import VoiceNotePlayer from "@/components/VoiceNotePlayer"
 import VideoPreviewButton from "@/components/VideoPreviewButton"
+import { withAnonPostAuthors } from "@/lib/anonAuthors"
 import Link from "next/link"
 
 export const revalidate = 0
@@ -164,7 +165,8 @@ export default async function Posts({ searchParams }: { searchParams: { filter?:
 
   const crisisCount = (allAnonForCrisis ?? []).filter(isCrisis).length
 
-  let posts = rawPosts ?? []
+  // newer anon posts hide their author in the table; put the real one back for admin
+  let posts = await withAnonPostAuthors((rawPosts ?? []) as any[])
   if (filter === "crisis") posts = posts.filter(isCrisis)
 
   const signedUrlMap = await signPostImageUrls(posts)

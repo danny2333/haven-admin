@@ -1,6 +1,7 @@
 import ReportCard from "@/components/ReportCard"
 import { fmtDate, fmtTime, getAdminTZ } from "@/lib/date"
 import { supabase } from "@/lib/supabase"
+import { withAnonPostAuthors } from "@/lib/anonAuthors"
 import { parseStoryContent, signPostsUrls, storyIdFromReportContext } from "@/lib/stories"
 
 export const revalidate = 0
@@ -45,11 +46,14 @@ export default async function Reports() {
       : Promise.resolve({ data: [] }),
   ])
 
+  // newer anon posts hide their author in the table; put the real one back
+  const reportedPostsWithAuthors = await withAnonPostAuthors((reportedPosts ?? []) as any[])
+
   const profileMap: Record<string, { username: string; email: string }> = {}
   for (const p of profiles ?? []) profileMap[p.id] = { username: p.username, email: p.email }
 
   const postMap: Record<string, any> = {}
-  for (const p of reportedPosts ?? []) postMap[p.id] = { content: p.content, image_url: p.image_url ?? null, is_anonymous: p.is_anonymous, username: (p.profiles as any)?.username ?? null, video_id: (p as any).video_id ?? null }
+  for (const p of reportedPostsWithAuthors) postMap[p.id] = { content: p.content, image_url: p.image_url ?? null, is_anonymous: p.is_anonymous, username: (p.profiles as any)?.username ?? null, video_id: (p as any).video_id ?? null }
 
   const messageMap: Record<string, any> = {}
   for (const m of reportedMessages ?? []) messageMap[m.id] = { content: m.content, image_url: m.image_url ?? null, sender_id: m.sender_id }

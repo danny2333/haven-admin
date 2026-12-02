@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase"
+import { hiddenAnonContentOf } from "@/lib/anonAuthors"
 import { fmtDate, fmtTime, getAdminTZ, localDayStart } from "@/lib/date"
 import { revalidatePath } from "next/cache"
 import Link from "next/link"
@@ -13,6 +14,12 @@ async function deleteUser(userId: string) {
   const log = (step: string, error: any) => {
     if (error) console.error(`deleteUser [${step}]:`, JSON.stringify(error))
   }
+
+  // Step 0 — anon posts / replies that hide their author (only the private
+  // author tables know they're this person's)
+  const hidden = await hiddenAnonContentOf(userId).catch(() => ({ postIds: [] as string[], replyIds: [] as string[] }))
+  if (hidden.replyIds.length) log("anon replies", (await supabase.from("replies").delete().in("id", hidden.replyIds)).error)
+  if (hidden.postIds.length) log("anon posts", (await supabase.from("posts").delete().in("id", hidden.postIds)).error)
 
   // Step 1 — remove leaf rows referencing the user directly
   const step1 = await Promise.all([
