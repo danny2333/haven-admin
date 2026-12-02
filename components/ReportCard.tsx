@@ -3,6 +3,7 @@ import { useState, useTransition } from "react"
 import Image from "next/image"
 import ImagePreviewButton from "@/components/ImagePreviewButton"
 import SendEmailModal from "@/components/SendEmailModal"
+import VideoPreviewButton from "@/components/VideoPreviewButton"
 import { resolveReport, escalateReport, dismissReport } from "@/app/(admin)/reports/actions"
 
 // ── Priority config ──────────────────────────────────────────────────────────
@@ -426,12 +427,18 @@ export default function ReportCard({
                 {postContent.is_anonymous && <span className="text-xs px-2 py-0.5 rounded-full bg-purple-400/10 text-purple-400">anonymous</span>}
                 {postContent.video_id && (
                   <a href="/blooms?view=reported" className="text-xs px-2 py-0.5 rounded-full bg-[#e378ac]/15 text-[#e378ac] font-bold hover:underline">
-                    🎬 peek · watch &amp; manage
+                    🎬 peek · manage
                   </a>
                 )}
                 {parseTextCard(postContent.image_url) && <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-400/10 text-indigo-400">text card</span>}
               </div>
               <p className="text-xs text-[#e378ac] font-bold mb-2">Real author: @{postContent.username ?? reported?.username ?? "unknown"}</p>
+              {postContent.video_id && (
+                <div className="mb-3 flex items-center gap-3">
+                  <VideoPreviewButton videoId={postContent.video_id} label="Reported video" size={72} />
+                  <span className="text-gray-500 text-xs">Click to watch</span>
+                </div>
+              )}
               {postContent.content && <p className="text-gray-300 text-sm leading-relaxed mb-3">{postContent.content}</p>}
               {(() => {
                 const tc = parseTextCard(postContent.image_url)

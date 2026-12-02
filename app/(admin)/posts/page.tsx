@@ -5,6 +5,7 @@ import ImagePreviewButton from "@/components/ImagePreviewButton"
 import PostViewModal from "@/components/PostViewModal"
 import SendEmailModal from "@/components/SendEmailModal"
 import VoiceNotePlayer from "@/components/VoiceNotePlayer"
+import VideoPreviewButton from "@/components/VideoPreviewButton"
 import Link from "next/link"
 
 export const revalidate = 0
@@ -46,6 +47,7 @@ const FILTERS = [
   { label: "Friends Only", value: "friends" },
   { label: "Anonymous",    value: "anonymous" },
   { label: "Voice Notes",  value: "voice" },
+  { label: "Videos",       value: "videos" },
   { label: "Archived",     value: "archived" },
   { label: "⚠️ Crisis",    value: "crisis" },
 ]
@@ -133,7 +135,7 @@ export default async function Posts({ searchParams }: { searchParams: { filter?:
 
   let query = supabase
     .from("posts")
-    .select("id, content, image_url, headline, is_anonymous, category, created_at, user_id, voice_url, visibility, archived_at, profiles(username, email)")
+    .select("id, content, image_url, headline, is_anonymous, category, created_at, user_id, voice_url, video_id, video_duration, visibility, archived_at, profiles(username, email)")
     .order("created_at", { ascending: false })
     .limit(100)
 
@@ -143,11 +145,12 @@ export default async function Posts({ searchParams }: { searchParams: { filter?:
   if (filter === "friends")   query = query.eq("visibility", "friends")
   if (filter === "anonymous") query = query.eq("is_anonymous", true)
   if (filter === "voice")     query = query.not("voice_url", "is", null)
+  if (filter === "videos")    query = query.not("video_id", "is", null)
   if (filter === "archived")  query = query.not("archived_at", "is", null)
   // Crisis: fetch all anon posts, filter by keyword in JS
   if (filter === "crisis")    query = query.eq("is_anonymous", true).limit(500)
 
-  const [{ data: rawPosts }, { count: totalCount }, { count: anonCount }, { count: publicCount }, { count: friendsCount }, { count: voiceCount }, { data: allAnonForCrisis }, { count: archivedCount }] = await Promise.all([
+  const [{ data: rawPosts }, { count: totalCount }, { count: anonCount }, { count: publicCount }, { count: friendsCount }, { count: voiceCount }, { data: allAnonForCrisis }, { count: archivedCount }, { count: videoCount }] = await Promise.all([
     query,
     supabase.from("posts").select("id", { count: "exact", head: true }),
     supabase.from("posts").select("id", { count: "exact", head: true }).eq("is_anonymous", true),
@@ -156,6 +159,7 @@ export default async function Posts({ searchParams }: { searchParams: { filter?:
     supabase.from("posts").select("id", { count: "exact", head: true }).not("voice_url", "is", null),
     supabase.from("posts").select("id, content, headline").eq("is_anonymous", true).limit(500),
     supabase.from("posts").select("id", { count: "exact", head: true }).not("archived_at", "is", null),
+    supabase.from("posts").select("id", { count: "exact", head: true }).not("video_id", "is", null),
   ])
 
   const crisisCount = (allAnonForCrisis ?? []).filter(isCrisis).length
@@ -169,7 +173,7 @@ export default async function Posts({ searchParams }: { searchParams: { filter?:
     <div>
       <h2 className="text-2xl font-black text-white mb-1">Posts</h2>
       <p className="text-gray-500 text-sm mb-4">
-        {totalCount ?? 0} total · {publicCount ?? 0} public · {friendsCount ?? 0} friends-only · {anonCount ?? 0} anonymous · {voiceCount ?? 0} voice notes · {archivedCount ?? 0} archived
+        {totalCount ?? 0} total · {publicCount ?? 0} public · {friendsCount ?? 0} friends-only · {anonCount ?? 0} anonymous · {voiceCount ?? 0} voice notes · {videoCount ?? 0} videos · {archivedCount ?? 0} archived
       </p>
 
       {crisisCount > 0 && filter !== "crisis" && (
@@ -230,6 +234,7 @@ export default async function Posts({ searchParams }: { searchParams: { filter?:
               const imageUrls = parseImageUrls(p.image_url).map(u => signedUrlMap.get(u) ?? u)
               const tc = parseTextCard(p.image_url)
               const hasVoice = !!(p as any).voice_url
+              const videoId: string | null = (p as any).video_id ?? null
               const isFriends = (p as any).visibility === "friends"
               const flagged = isCrisis(p)
               const crisisEmail = `Hi @${(p.profiles as any)?.username ?? "there"},\n\nWe noticed something you shared on Haven and we wanted to check in on you.\n\nYou're not alone, and we care about how you're doing. If you're going through a hard time right now, please know that support is available:\n\n• Crisis Text Line: Text HOME to 741741\n• National Suicide Prevention Lifeline: 988 (call or text)\n• International Association for Suicide Prevention: https://www.iasp.info/resources/Crisis_Centres/\n\nWe're here for you. Haven is a safe space, and so are we.\n\nWith care,\nThe Haven Team`
@@ -263,7 +268,9 @@ export default async function Posts({ searchParams }: { searchParams: { filter?:
                     )}
                   </td>
                   <td className="px-6 py-4">
-                    {hasVoice ? (
+                    {videoId ? (
+                      <VideoPreviewButton videoId={videoId} duration={(p as any).video_duration} label={`Video by @${(p.profiles as any)?.username ?? "user"}`} />
+                    ) : hasVoice ? (
                       <VoiceNotePlayer url={(p as any).voice_url} />
                     ) : tc ? (
                       <div
@@ -290,6 +297,11 @@ export default async function Posts({ searchParams }: { searchParams: { filter?:
                       {hasVoice && (
                         <span className="text-xs px-2 py-1 rounded-full font-semibold w-fit bg-[#e378ac]/10 text-[#e378ac]">
                           voice
+                        </span>
+                      )}
+                      {videoId && (
+                        <span className="text-xs px-2 py-1 rounded-full font-semibold w-fit bg-amber-400/10 text-amber-300">
+                          video
                         </span>
                       )}
                       {tc && (
@@ -322,6 +334,7 @@ export default async function Posts({ searchParams }: { searchParams: { filter?:
                         imageUrl={p.image_url ?? null}
                         createdAt={p.created_at}
                         category={p.category ?? null}
+                        videoId={videoId}
                       />
                       <SendEmailModal
                         to={(p.profiles as any)?.email}

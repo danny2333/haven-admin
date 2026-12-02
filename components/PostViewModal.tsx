@@ -2,6 +2,7 @@
 import { useState } from "react"
 import { getPostReplies, type PostReply } from "@/app/(admin)/posts/actions"
 import VoiceNotePlayer from "./VoiceNotePlayer"
+import { VideoEmbed } from "./VideoPreviewButton"
 
 type TextCard = {
   text: string; bg: string; textColor: string
@@ -37,9 +38,10 @@ type Props = {
   imageUrl: string | null
   createdAt: string
   category?: string | null
+  videoId?: string | null
 }
 
-export default function PostViewModal({ postId, username, isAnonymous, headline, content, imageUrl, createdAt, category }: Props) {
+export default function PostViewModal({ postId, username, isAnonymous, headline, content, imageUrl, createdAt, category, videoId }: Props) {
   const [open, setOpen] = useState(false)
   const [imgIdx, setImgIdx] = useState(0)
   const [replies, setReplies] = useState<PostReply[] | null>(null)
@@ -149,6 +151,16 @@ export default function PostViewModal({ postId, username, isAnonymous, headline,
                 </div>
               )}
 
+              {/* Video */}
+              {videoId && (
+                <div>
+                  <p className="text-gray-500 text-[10px] uppercase tracking-widest mb-2">Video</p>
+                  <div className="max-w-[300px] mx-auto">
+                    <VideoEmbed videoId={videoId} title="Post video" />
+                  </div>
+                </div>
+              )}
+
               {/* Images */}
               {imgs.length > 0 && (
                 <div>
@@ -178,7 +190,7 @@ export default function PostViewModal({ postId, username, isAnonymous, headline,
               )}
 
               {/* Nothing to show */}
-              {!tc && !headline && !content && imgs.length === 0 && (
+              {!tc && !headline && !content && imgs.length === 0 && !videoId && (
                 <p className="text-gray-600 italic text-sm">No content to display.</p>
               )}
 
