@@ -5,6 +5,7 @@ import NotificationBell from "@/components/NotificationBell"
 import PushRegistrar from "@/components/PushRegistrar"
 
 export const revalidate = 0
+export const metadata = { title: "Haven Admin", description: "Haven moderation and admin dashboard", robots: { index: false, follow: false } }
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const tz = await getAdminTZ()

@@ -1,9 +1,15 @@
 import type { Metadata, Viewport } from "next"
 import "./globals.css"
+import { OG_CARD, SITE_TAGLINE, SITE_URL } from "@/lib/site"
 
+// Defaults for every page on havenforwomen.net: absolute links for previews,
+// and the branded card (admin pages set their own "Haven Admin" title).
 export const metadata: Metadata = {
-  title: "Haven Admin",
-  description: "Haven moderation and admin dashboard",
+  metadataBase: new URL(SITE_URL),
+  title: "Haven",
+  description: SITE_TAGLINE,
+  openGraph: { title: "Haven: a safe space for women 🌸", description: SITE_TAGLINE, images: [OG_CARD], siteName: "Haven", type: "website" },
+  twitter: { card: "summary_large_image", title: "Haven: a safe space for women 🌸", description: SITE_TAGLINE, images: [OG_CARD.url] },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

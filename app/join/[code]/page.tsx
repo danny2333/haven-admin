@@ -3,6 +3,7 @@
 // app with the code already filled in (haven://join/CODE). Without it, the
 // App Store button and a copyable code are right there.
 import type { Metadata } from "next"
+import { OG_CARD } from "@/lib/site"
 import { supabase } from "@/lib/supabase"
 import CopyCodeButton from "./CopyCodeButton"
 
@@ -54,8 +55,8 @@ export async function generateMetadata({ params }: { params: { code: string } })
     description,
     manifest: null,
     appleWebApp: null,
-    openGraph: { title, description, images: [{ url: "/icon-512", width: 512, height: 512 }], siteName: "Haven" },
-    twitter: { card: "summary", title, description },
+    openGraph: { title, description, images: [OG_CARD], siteName: "Haven" },
+    twitter: { card: "summary_large_image", title, description, images: [OG_CARD.url] },
     robots: { index: false, follow: false },
   }
 }
