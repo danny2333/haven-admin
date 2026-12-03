@@ -76,7 +76,13 @@ export default async function Analytics() {
   const wau = new Set((activeWeek ?? []).map(r => r.user_id)).size
   const mau = new Set((activeMonth ?? []).map(r => r.user_id)).size
 
-  const all = profiles ?? []
+  // Real birthdays live in profile_private (profiles keeps a placeholder)
+  const { data: dobs } = await supabase.from("profile_private").select("user_id, date_of_birth").limit(10000)
+  const dobOf = new Map((dobs ?? []).map((r: any) => [r.user_id, r.date_of_birth]))
+  const all = (profiles ?? []).map(p => ({
+    ...p,
+    date_of_birth: dobOf.get(p.id) ?? (p.date_of_birth === "1970-01-01" ? null : p.date_of_birth),
+  }))
   const total = all.length
 
   // Age distribution

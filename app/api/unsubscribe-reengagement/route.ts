@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase"
+import { checkUserSig } from "@/lib/signedLink"
 import { NextRequest, NextResponse } from "next/server"
 
 const PAGE = (message: string) => `
@@ -19,6 +20,10 @@ export async function GET(req: NextRequest) {
   const userId = req.nextUrl.searchParams.get("user")
   if (!userId) {
     return new NextResponse(PAGE("Missing link parameters."), { status: 400, headers: { "Content-Type": "text/html" } })
+  }
+  // Only the person the email went to can use their link
+  if (!checkUserSig(userId, req.nextUrl.searchParams.get("sig"))) {
+    return new NextResponse(PAGE("This link has expired. Open Haven and go to Settings to change your email preferences, or reply to the email and we'll do it for you."), { status: 400, headers: { "Content-Type": "text/html" } })
   }
 
   const { error } = await supabase.from("profiles").update({ email_opt_out: true }).eq("id", userId)

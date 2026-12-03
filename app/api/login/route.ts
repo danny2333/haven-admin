@@ -1,34 +1,46 @@
 import { NextRequest, NextResponse } from "next/server"
+import { timingSafeEqual } from "crypto"
+import { supabase } from "@/lib/supabase"
 
-const attempts = new Map<string, { count: number; resetAt: number }>()
+// Failed attempts are kept in the database (admin_login_attempts), so the
+// limit holds across server restarts and every server instance:
+// 5 wrong passwords from one address = locked out for 15 minutes, and
+// 30 wrong passwords from anywhere in an hour = everyone locked out for the hour.
+const PER_IP = 5, PER_IP_WINDOW_MIN = 15
+const GLOBAL = 30, GLOBAL_WINDOW_MIN = 60
+
+const same = (a: string, b: string) => {
+  const x = Buffer.from(a), y = Buffer.from(b)
+  return x.length === y.length && timingSafeEqual(x, y)
+}
 
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get("x-forwarded-for") ?? "unknown"
-  const now = Date.now()
-  const entry = attempts.get(ip)
+  const ip = (req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0] || "unknown").trim()
+  const since = (min: number) => new Date(Date.now() - min * 60 * 1000).toISOString()
 
-  if (entry && now < entry.resetAt && entry.count >= 10) {
+  const [{ count: ipFails }, { count: allFails }] = await Promise.all([
+    supabase.from("admin_login_attempts").select("id", { count: "exact", head: true }).eq("ip", ip).eq("ok", false).gte("created_at", since(PER_IP_WINDOW_MIN)),
+    supabase.from("admin_login_attempts").select("id", { count: "exact", head: true }).eq("ok", false).gte("created_at", since(GLOBAL_WINDOW_MIN)),
+  ])
+  if ((ipFails ?? 0) >= PER_IP || (allFails ?? 0) >= GLOBAL) {
     return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 })
   }
 
-  if (!entry || now >= entry.resetAt) {
-    attempts.set(ip, { count: 1, resetAt: now + 15 * 60 * 1000 })
-  } else {
-    entry.count++
-  }
+  const { password } = await req.json().catch(() => ({ password: "" }))
+  const expected = process.env.ADMIN_PASSWORD || ""
 
-  const { password } = await req.json()
-
-  if (password !== process.env.ADMIN_PASSWORD) {
+  if (!expected || typeof password !== "string" || !same(password, expected)) {
+    await supabase.from("admin_login_attempts").insert({ ip, ok: false })
     return NextResponse.json({ error: "Wrong password" }, { status: 401 })
   }
 
-  attempts.delete(ip)
+  await supabase.from("admin_login_attempts").insert({ ip, ok: true })
 
   const res = NextResponse.json({ ok: true })
   res.cookies.set("haven_admin", process.env.ADMIN_SESSION_TOKEN ?? "authenticated", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
     maxAge: 60 * 60 * 24 * 7, // 7 days
     path: "/",
   })

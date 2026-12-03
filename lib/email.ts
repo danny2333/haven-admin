@@ -1,3 +1,4 @@
+import { signUserId } from "@/lib/signedLink"
 import { Resend } from "resend"
 
 const FROM = "Haven <noreply@gethavenapp.xyz>"
@@ -303,7 +304,7 @@ export async function sendReengagementEmail({
   name: string
   userId: string
 }) {
-  const unsubscribeUrl = `https://havenforwomen.net/api/unsubscribe-reengagement?user=${userId}`
+  const unsubscribeUrl = `https://havenforwomen.net/api/unsubscribe-reengagement?user=${userId}&sig=${signUserId(userId)}`
 
   const html = `
 <!DOCTYPE html>

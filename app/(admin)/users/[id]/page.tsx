@@ -199,6 +199,12 @@ export default async function UserDetail({ params }: { params: { id: string } })
 
   if (!user) notFound()
 
+  // Real birthdays live in profile_private (profiles keeps a placeholder so
+  // other users can't read them) -- scratch/security_fixes_2.sql
+  const { data: priv } = await supabase.from("profile_private").select("date_of_birth").eq("user_id", id).maybeSingle()
+  if (priv?.date_of_birth) user.date_of_birth = priv.date_of_birth
+  else if (user.date_of_birth === "1970-01-01") user.date_of_birth = null
+
   // Get who invited them + which code
   const { data: usedCode } = await supabase
     .from("invite_codes")
