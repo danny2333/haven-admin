@@ -53,7 +53,7 @@ export default async function SystemHealthPage() {
         </div>
         <p className="text-xs text-gray-600 mt-3">
           Every push-based notification (follows, likes, new posts from people you follow, invite reminders, weekly recap)
-          silently reaches nobody without a registered token. Local-only notifications like streak milestones aren't affected.
+          silently reaches nobody without a registered token. Local-only reminders (like the evening check-in) aren't affected.
         </p>
       </div>
 

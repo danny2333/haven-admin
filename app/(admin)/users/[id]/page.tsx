@@ -617,19 +617,6 @@ export default async function UserDetail({ params }: { params: { id: string } })
               : <span className="text-gray-600 text-sm">Not provided</span>
             }
           </div>
-          {/* Streaks */}
-          <div>
-            <p className="text-gray-600 text-xs mb-1">Daily Streak</p>
-            <div className="flex flex-col gap-1">
-              {user.current_streak > 0
-                ? <span className="text-orange-400 font-bold">🔥 {user.current_streak} day{user.current_streak !== 1 ? "s" : ""} current</span>
-                : <span className="text-gray-600 text-sm">No active streak</span>
-              }
-              {user.longest_streak > 0 && (
-                <span className="text-yellow-500/80 text-xs font-semibold">🏆 {user.longest_streak} day{user.longest_streak !== 1 ? "s" : ""} best</span>
-              )}
-            </div>
-          </div>
           {/* Last Seen */}
           <div className="col-span-2">
             <p className="text-gray-600 text-xs mb-1">Last Seen</p>

@@ -7,20 +7,17 @@ async function getStats() {
   const tz = await getAdminTZ()
   const todayStart = localDayStart(tz)
 
-  // A streak is active only if the user posted within the last 48 hours
-  const twoDaysAgo = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString().split("T")[0]
   const sevenDaysAgo  = new Date(Date.now() - 7  * 24 * 60 * 60 * 1000).toISOString()
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
   const toDateStr = (d: Date) => d.toISOString().slice(0, 10)
 
-  const [users, posts, waitlist, requests, codes, dailyToday, activeStreaks, newToday, dau, wau, mau, pushOn] = await Promise.all([
+  const [users, posts, waitlist, requests, codes, dailyToday, newToday, dau, wau, mau, pushOn] = await Promise.all([
     supabase.from("profiles").select("id", { count: "exact", head: true }),
     supabase.from("posts").select("id", { count: "exact", head: true }),
     supabase.from("waitlist").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("code_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("invite_codes").select("id", { count: "exact", head: true }).is("used_by", null).or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`),
     supabase.from("daily_posts").select("id", { count: "exact", head: true }).gte("created_at", todayStart.toISOString()),
-    supabase.from("profiles").select("id", { count: "exact", head: true }).gt("current_streak", 0).gte("last_post_date", twoDaysAgo),
     supabase.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", todayStart.toISOString()),
     // Same source as Analytics (user_active_days) so the two pages always agree
     supabase.from("user_active_days").select("user_id").gte("day", toDateStr(todayStart)),
@@ -41,7 +38,6 @@ async function getStats() {
     requests:     val(requests),
     codesLeft:    val(codes),
     dailyToday:   val(dailyToday),
-    activeStreaks: val(activeStreaks),
     newToday:     val(newToday),
     dau:          distinct(dau),
     wau:          distinct(wau),
@@ -62,7 +58,6 @@ export default async function Dashboard() {
     { label: "Notifications On",   value: stats.pushOn === null || stats.users === null ? null : `${stats.pushOn}/${stats.users}`, color: "text-emerald-400" },
     { label: "Total Posts",        value: stats.posts,        color: "text-purple-400" },
     { label: "Stories Today",      value: stats.dailyToday,   color: "text-orange-400" },
-    { label: "Active Streaks",     value: stats.activeStreaks, color: "text-yellow-400" },
     { label: "Waitlist Pending",   value: stats.waitlist,     color: "text-blue-400" },
     { label: "Code Requests",      value: stats.requests,     color: "text-red-400" },
     { label: "Unused Codes Left",  value: stats.codesLeft,    color: "text-green-400" },
