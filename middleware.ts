@@ -17,7 +17,9 @@ export function middleware(req: NextRequest) {
   // Public: the shareable app link, the landing page, and the link-preview card
   if (pathname === "/app" || pathname === "/welcome" || pathname === "/og-card") return NextResponse.next()
   // Public: Terms of Service + Privacy Policy (linked from the app and the App Store)
-  if (pathname === "/terms" || pathname === "/privacy") return NextResponse.next()
+  if (pathname === "/terms" || pathname === "/privacy" || pathname === "/support") return NextResponse.next()
+  // Public: images used by the public pages (public/screens)
+  if (pathname.startsWith("/screens/")) return NextResponse.next()
 
   // Check for admin session cookie — fail closed if env var is missing
   const session = req.cookies.get("haven_admin")?.value
