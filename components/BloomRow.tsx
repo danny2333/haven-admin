@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link"
 import { useState } from "react"
-import { deleteBloom, setBloomHidden } from "@/app/(admin)/blooms/actions"
+import { deleteBloom, setBloomHidden } from "@/app/admin/blooms/actions"
 
 const CDN = "https://vz-1b0a8239-fb9.b-cdn.net"
 const LIBRARY_ID = "824912"
@@ -82,11 +82,11 @@ export default function BloomRow({ b }: { b: BloomRowData }) {
 
       <div className="flex-1 min-w-0 flex flex-col gap-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <Link href={`/users/${b.userId}`} className="text-[#e378ac] font-bold hover:underline">@{b.username ?? "unknown"}</Link>
+          <Link href={`/admin/users/${b.userId}`} className="text-[#e378ac] font-bold hover:underline">@{b.username ?? "unknown"}</Link>
           <span className="text-gray-600 text-xs">{b.createdLabel}</span>
           {b.visibility === "friends" && <span className="text-[10px] font-bold uppercase tracking-wide bg-white/5 text-gray-400 px-2 py-0.5 rounded-full">friends only</span>}
           {hidden && <span className="text-[10px] font-bold uppercase tracking-wide bg-orange-500/15 text-orange-400 px-2 py-0.5 rounded-full">hidden</span>}
-          {b.openReports > 0 && <Link href="/reports" className="text-[10px] font-bold uppercase tracking-wide bg-red-500/15 text-red-400 px-2 py-0.5 rounded-full">{b.openReports} report{b.openReports > 1 ? "s" : ""}</Link>}
+          {b.openReports > 0 && <Link href="/admin/reports" className="text-[10px] font-bold uppercase tracking-wide bg-red-500/15 text-red-400 px-2 py-0.5 rounded-full">{b.openReports} report{b.openReports > 1 ? "s" : ""}</Link>}
           {b.look && b.look !== "original" && <span className="text-[10px] text-gray-500">look: {b.look}</span>}
         </div>
         <p className="text-gray-300 text-sm whitespace-pre-wrap break-words line-clamp-3">{b.caption || <span className="text-gray-600 italic">No caption</span>}</p>

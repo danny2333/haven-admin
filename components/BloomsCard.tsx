@@ -1,7 +1,7 @@
 "use client"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { setBloomsSettings } from "@/app/(admin)/settings/actions"
+import { setBloomsSettings } from "@/app/admin/settings/actions"
 
 export default function BloomsCard({ initialEnabled, initialTesters }: { initialEnabled: boolean; initialTesters: string }) {
   const router = useRouter()

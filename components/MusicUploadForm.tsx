@@ -1,7 +1,7 @@
 "use client"
 import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { prepareTrackUpload, saveTrack } from "@/app/(admin)/music/actions"
+import { prepareTrackUpload, saveTrack } from "@/app/admin/music/actions"
 import { waveformFromBuffer } from "@/lib/waveform"
 
 const MOODS = ["soft", "lofi", "upbeat", "cozy", "cinematic", "funny", "romantic", "hype"]

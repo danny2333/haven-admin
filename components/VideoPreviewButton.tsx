@@ -51,7 +51,7 @@ export default function VideoPreviewButton({ videoId, duration, label = "Video",
               <button onClick={() => setOpen(false)} className="text-gray-400 hover:text-white text-lg leading-none" aria-label="Close">✕</button>
             </div>
             <VideoEmbed videoId={videoId} title={label} />
-            <a href="/blooms" className="block text-center text-[#e378ac] text-xs font-bold mt-3 hover:underline">Manage in Peeks →</a>
+            <a href="/admin/blooms" className="block text-center text-[#e378ac] text-xs font-bold mt-3 hover:underline">Manage in Peeks →</a>
           </div>
         </div>
       )}

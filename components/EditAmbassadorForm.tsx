@@ -1,7 +1,7 @@
 "use client"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { updateAmbassador } from "@/app/(admin)/ambassadors/actions"
+import { updateAmbassador } from "@/app/admin/ambassadors/actions"
 
 export default function EditAmbassadorForm({
   id,

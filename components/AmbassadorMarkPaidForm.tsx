@@ -1,6 +1,6 @@
 "use client"
 import { useState } from "react"
-import { markAmbassadorPaid } from "@/app/(admin)/ambassadors/actions"
+import { markAmbassadorPaid } from "@/app/admin/ambassadors/actions"
 
 export default function AmbassadorMarkPaidForm({
   ambassadorId,

@@ -1,7 +1,7 @@
 "use client"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { setAmbassadorStatus } from "@/app/(admin)/ambassadors/actions"
+import { setAmbassadorStatus } from "@/app/admin/ambassadors/actions"
 
 const REMOVAL_REASONS = [
   { value: "left", label: "Left the program" },

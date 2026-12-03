@@ -1,6 +1,6 @@
 "use client"
 import { useState } from "react"
-import { deleteTrack, setTrackActive } from "@/app/(admin)/music/actions"
+import { deleteTrack, setTrackActive } from "@/app/admin/music/actions"
 
 export default function MusicTrackRow({ t, uses }: { t: any; uses: number }) {
   const [active, setActive] = useState<boolean>(t.active)

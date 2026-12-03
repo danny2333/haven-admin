@@ -4,7 +4,7 @@ import Image from "next/image"
 import ImagePreviewButton from "@/components/ImagePreviewButton"
 import SendEmailModal from "@/components/SendEmailModal"
 import VideoPreviewButton from "@/components/VideoPreviewButton"
-import { resolveReport, escalateReport, dismissReport } from "@/app/(admin)/reports/actions"
+import { resolveReport, escalateReport, dismissReport } from "@/app/admin/reports/actions"
 
 // ── Priority config ──────────────────────────────────────────────────────────
 const PRIORITY: Record<string, { label: string; text: string; bg: string; border: string; hours: number; urgency: string }> = {
@@ -426,7 +426,7 @@ export default function ReportCard({
                 <p className="text-gray-500 text-xs uppercase tracking-wide">Reported post</p>
                 {postContent.is_anonymous && <span className="text-xs px-2 py-0.5 rounded-full bg-purple-400/10 text-purple-400">anonymous</span>}
                 {postContent.video_id && (
-                  <a href="/blooms?view=reported" className="text-xs px-2 py-0.5 rounded-full bg-[#e378ac]/15 text-[#e378ac] font-bold hover:underline">
+                  <a href="/admin/blooms?view=reported" className="text-xs px-2 py-0.5 rounded-full bg-[#e378ac]/15 text-[#e378ac] font-bold hover:underline">
                     🎬 peek · manage
                   </a>
                 )}

@@ -1,7 +1,7 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { createAmbassador, searchProfiles, type ProfileSuggestion } from "@/app/(admin)/ambassadors/actions"
+import { createAmbassador, searchProfiles, type ProfileSuggestion } from "@/app/admin/ambassadors/actions"
 
 export default function CreateAmbassadorForm() {
   const router = useRouter()

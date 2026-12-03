@@ -65,7 +65,6 @@ export function SiteFooter() {
           <Link href="/privacy" style={{ color: "#f3dce8", textDecoration: "none" }}>Privacy</Link>
           <a href={INSTAGRAM_URL} style={{ color: "#f3dce8", textDecoration: "none" }}>Instagram</a>
           <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: "#f3dce8", textDecoration: "none" }}>Contact</a>
-          <Link href="/login" style={{ color: "rgba(243,220,232,0.45)", textDecoration: "none" }}>Team</Link>
         </nav>
       </div>
     </footer>

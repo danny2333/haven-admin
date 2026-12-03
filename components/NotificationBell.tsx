@@ -149,7 +149,7 @@ export default function NotificationBell({ waitlist, requests, reports, newUsers
             <div className="max-h-96 overflow-y-auto">
 
               {/* Waitlist */}
-              <Section icon="🕊️" label="Waitlist" count={waitlist.length} href="/waitlist">
+              <Section icon="🕊️" label="Waitlist" count={waitlist.length} href="/admin/waitlist">
                 {waitlist.slice(0, 3).map(w => (
                   <Item key={w.id} label={w.name || w.email} sub={timeAgo(w.created_at)} />
                 ))}
@@ -159,7 +159,7 @@ export default function NotificationBell({ waitlist, requests, reports, newUsers
               </Section>
 
               {/* Code requests */}
-              <Section icon="📬" label="Code Requests" count={requests.length} href="/requests">
+              <Section icon="📬" label="Code Requests" count={requests.length} href="/admin/requests">
                 {requests.slice(0, 3).map(r => (
                   <Item
                     key={r.id}
@@ -173,7 +173,7 @@ export default function NotificationBell({ waitlist, requests, reports, newUsers
               </Section>
 
               {/* Reports */}
-              <Section icon="🚨" label="Reports" count={reports.length} href="/reports">
+              <Section icon="🚨" label="Reports" count={reports.length} href="/admin/reports">
                 {reports.slice(0, 3).map(r => (
                   <Item
                     key={r.id}
@@ -190,7 +190,7 @@ export default function NotificationBell({ waitlist, requests, reports, newUsers
               {liveUsers.length > 0 && (
                 <div>
                   <Link
-                    href="/users"
+                    href="/admin/users"
                     className="flex items-center justify-between px-4 py-2.5 hover:bg-white/5 transition group border-b border-[#2a2a2a]"
                   >
                     <div className="flex items-center gap-2">

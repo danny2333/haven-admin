@@ -1,7 +1,7 @@
 "use client"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { setMaintenanceMode } from "@/app/(admin)/settings/actions"
+import { setMaintenanceMode } from "@/app/admin/settings/actions"
 
 export default function MaintenanceModeCard({
   initialEnabled,

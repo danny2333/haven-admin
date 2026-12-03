@@ -1,33 +1,32 @@
 import { NextRequest, NextResponse } from "next/server"
 
+// The admin lives at havenforwomen.net/admin (behind the admin login).
+// Everything else on havenforwomen.net is the public site: landing page,
+// support, terms, privacy, invite + share links.
+const OLD_ADMIN_ROUTES = new Set([
+  "activity", "ambassadors", "analytics", "announcements", "blooms", "broadcast", "codes", "communities",
+  "crashes", "dailies", "daily", "journal", "music", "posts", "referrals", "reports", "requests",
+  "settings", "system-health", "users", "waitlist",
+])
+
 export function middleware(req: NextRequest) {
-  const { pathname } = req.nextUrl
+  const { pathname, search } = req.nextUrl
+  const first = pathname.split("/")[1] || ""
 
-  // Let login page through
-  if (pathname.startsWith("/login")) return NextResponse.next()
+  // Old admin links / bookmarks (/users/…, /reports…) now live under /admin
+  if (OLD_ADMIN_ROUTES.has(first)) {
+    return NextResponse.redirect(new URL(`/admin${pathname}${search}`, req.url))
+  }
 
-  // Public: invite landing pages + the icons their link previews use
-  if (pathname.startsWith("/join/")) return NextResponse.next()
-  // Public share pages (Instagram cards) + Universal Links file
-  if (pathname.startsWith("/u/") || pathname.startsWith("/p/")) return NextResponse.next()
-  // Public: "Verify my email" landing page from the signup email
-  if (pathname === "/verify") return NextResponse.next()
-  if (pathname === "/aasa" || pathname === "/.well-known/apple-app-site-association") return NextResponse.next()
-  if (["/icon-512", "/icon-192", "/apple-icon", "/icon"].includes(pathname)) return NextResponse.next()
-  // Public: the shareable app link, the landing page, and the link-preview card
-  if (pathname === "/app" || pathname === "/welcome" || pathname === "/og-card") return NextResponse.next()
-  // Public: Terms of Service + Privacy Policy (linked from the app and the App Store)
-  if (pathname === "/terms" || pathname === "/privacy" || pathname === "/support") return NextResponse.next()
-  // Public: images used by the public pages (public/screens)
-  if (pathname.startsWith("/screens/")) return NextResponse.next()
-
-  // Check for admin session cookie — fail closed if env var is missing
-  const session = req.cookies.get("haven_admin")?.value
-  const validToken = process.env.ADMIN_SESSION_TOKEN
-  if (!validToken || session !== validToken) {
-    // The bare domain is Haven's public front door, not the admin login
-    if (pathname === "/") return NextResponse.rewrite(new URL("/welcome", req.url))
-    return NextResponse.redirect(new URL("/login", req.url))
+  // Admin: needs the admin session cookie (fail closed if the env var is missing)
+  if (first === "admin") {
+    const session = req.cookies.get("haven_admin")?.value
+    const validToken = process.env.ADMIN_SESSION_TOKEN
+    if (!validToken || session !== validToken) {
+      const login = new URL("/login", req.url)
+      login.searchParams.set("next", pathname + search)
+      return NextResponse.redirect(login)
+    }
   }
 
   return NextResponse.next()

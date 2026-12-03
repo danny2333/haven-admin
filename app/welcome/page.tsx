@@ -1,4 +1,4 @@
-// havenforwomen.net for anyone not signed in to admin (middleware rewrites "/" here)
+// havenforwomen.net/welcome: the same public landing page as the homepage
 import PublicLanding from "@/components/PublicLanding"
 import { publicMetadata } from "@/lib/site"
 

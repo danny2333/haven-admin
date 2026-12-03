@@ -1,6 +1,6 @@
 "use client"
 import { useState } from "react"
-import { getPostReplies, type PostReply } from "@/app/(admin)/posts/actions"
+import { getPostReplies, type PostReply } from "@/app/admin/posts/actions"
 import VoiceNotePlayer from "./VoiceNotePlayer"
 import { VideoEmbed } from "./VideoPreviewButton"
 

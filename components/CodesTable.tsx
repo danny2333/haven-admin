@@ -168,7 +168,7 @@ export default function CodesTable({
                   <td className="px-4 py-4 font-mono font-bold text-white tracking-widest">{c.code}</td>
                   <td className="px-4 py-4">
                     {c.creator ? (
-                      <Link href={`/users/${c.creator.id}`} className="text-[#e378ac] hover:underline font-semibold">
+                      <Link href={`/admin/users/${c.creator.id}`} className="text-[#e378ac] hover:underline font-semibold">
                         @{c.creator.username}
                       </Link>
                     ) : (
@@ -177,7 +177,7 @@ export default function CodesTable({
                   </td>
                   <td className="px-4 py-4">
                     {c.redeemer ? (
-                      <Link href={`/users/${c.redeemer.id}`} className="text-gray-300 hover:text-[#e378ac] hover:underline font-semibold transition">
+                      <Link href={`/admin/users/${c.redeemer.id}`} className="text-gray-300 hover:text-[#e378ac] hover:underline font-semibold transition">
                         @{c.redeemer.username}
                       </Link>
                     ) : (

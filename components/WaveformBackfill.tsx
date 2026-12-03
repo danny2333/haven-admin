@@ -3,7 +3,7 @@
 // don't have one yet. Runs in this browser: downloads each song, measures it.
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { setTrackWaveform } from "@/app/(admin)/music/actions"
+import { setTrackWaveform } from "@/app/admin/music/actions"
 import { waveformFromUrl } from "@/lib/waveform"
 
 export default function WaveformBackfill({ tracks }: { tracks: { id: string; title: string; url: string }[] }) {

@@ -20,10 +20,12 @@ export default function Login() {
     })
 
     if (res.ok) {
-      router.push("/")
+      // back to the admin page you were trying to open (admin pages only)
+      const next = new URLSearchParams(window.location.search).get("next") || ""
+      router.push(next.startsWith("/admin") ? next : "/admin")
       router.refresh()
     } else {
-      setError("Wrong password")
+      setError(res.status === 429 ? "Too many attempts. Try again in a little while." : "Wrong password")
       setLoading(false)
     }
   }

@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link"
 import { useState } from "react"
-import { deleteBloom, recheckBloomUpload } from "@/app/(admin)/blooms/actions"
+import { deleteBloom, recheckBloomUpload } from "@/app/admin/blooms/actions"
 
 const STATUS_STYLE: Record<string, string> = {
   uploading: "bg-blue-400/10 text-blue-400",
@@ -35,7 +35,7 @@ export default function BloomUploadRow({ u }: { u: { videoId: string; username: 
     <div className="flex items-center gap-3 px-5 py-3 border-b border-[#1f1f1f] last:border-0 text-sm">
       <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${STATUS_STYLE[status] ?? "bg-white/5 text-gray-400"}`}>{status}</span>
       {stuck && <span className="text-[11px] font-bold text-orange-400">stuck</span>}
-      <Link href={`/users/${u.userId}`} className="text-[#e378ac] font-semibold hover:underline">@{u.username ?? "unknown"}</Link>
+      <Link href={`/admin/users/${u.userId}`} className="text-[#e378ac] font-semibold hover:underline">@{u.username ?? "unknown"}</Link>
       <span className="text-gray-500 truncate flex-1">{u.caption || "—"}</span>
       <span className="text-gray-600 text-xs whitespace-nowrap">{u.createdLabel}</span>
       {status !== "failed" && (
