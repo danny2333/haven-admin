@@ -113,6 +113,13 @@ export default async function Users({ searchParams }: { searchParams: { q?: stri
     ? query.order("last_seen_at", { ascending: false })
     : query.order("created_at", { ascending: false })
 
+  // App version / notifications, fetched separately so this page still works
+  // before the columns exist (scratch/app_versions.sql in the Haven repo)
+  const { data: versionRows } = await supabase.from("profiles").select("app_version, push_status").limit(5000)
+  const versionCounts: Record<string, number> = {}
+  for (const r of (versionRows ?? []) as any[]) { const v = r.app_version || "not reported"; versionCounts[v] = (versionCounts[v] || 0) + 1 }
+  const versionSummary = Object.entries(versionCounts).sort((a, b) => (a[0] === "not reported" ? 1 : b[0] === "not reported" ? -1 : b[0].localeCompare(a[0], undefined, { numeric: true })))
+
   const [{ data: users, error }, { count: totalCount }, { count: bannedCount }, { count: todayCount }, { count: dauCount }] = await Promise.all([
     query,
     supabase.from("profiles").select("id", { count: "exact", head: true }),
@@ -148,6 +155,11 @@ export default async function Users({ searchParams }: { searchParams: { q?: stri
   ])
 
   const inviterMap = Object.fromEntries((inviters ?? []).map(i => [i.id, i.username]))
+  // Each listed person's app version + notifications (separate so a missing column can't break the page)
+  const { data: appRows } = users?.length
+    ? await supabase.from("profiles").select("id, app_version, app_update_id, push_status, push_error").in("id", users.map(u => u.id))
+    : { data: [] as any[] }
+  const appMap: Record<string, any> = Object.fromEntries(((appRows ?? []) as any[]).map(r => [r.id, r]))
   const waitlistSet = new Set((waitlistEntries ?? []).map(w => w.email?.toLowerCase()))
 
   const followerMap: Record<string, number> = {}
@@ -167,6 +179,16 @@ export default async function Users({ searchParams }: { searchParams: { q?: stri
       <p className="text-gray-500 text-sm mb-6">
         {totalCount ?? 0} total · {dauCount ?? 0} active today · {bannedCount ?? 0} banned · {todayCount ?? 0} joined today
       </p>
+      {versionSummary.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 -mt-3 mb-6 text-xs">
+          <span className="text-gray-500 font-semibold">App versions:</span>
+          {versionSummary.map(([v, n]) => (
+            <span key={v} className={`px-2.5 py-1 rounded-full font-bold ${v === "not reported" ? "bg-white/5 text-gray-500" : "bg-[#e378ac]/10 text-[#e378ac]"}`}>
+              {v === "not reported" ? "Not reported yet" : `v${v}`} · {n}
+            </span>
+          ))}
+        </div>
+      )}
 
       {/* Filters */}
       <div className="flex gap-2 mb-4">
@@ -207,6 +229,7 @@ export default async function Users({ searchParams }: { searchParams: { q?: stri
               <th className="text-left px-6 py-4">How they got in</th>
               <th className="text-left px-6 py-4">Joined</th>
               <th className="text-left px-6 py-4">Last Active</th>
+              <th className="text-left px-6 py-4">App</th>
               <th className="text-left px-6 py-4">Status</th>
               <th className="px-6 py-4"></th>
             </tr>
@@ -264,6 +287,21 @@ export default async function Users({ searchParams }: { searchParams: { q?: stri
                     ) : <span className="text-gray-700">Never</span>}
                   </td>
                   <td className="px-6 py-4">
+                    {(() => {
+                      const a = appMap[u.id] || {}
+                      const pushOn = a.push_status === "granted" && !a.push_error
+                      return (
+                        <div className="flex flex-col gap-1">
+                          <span className={a.app_version ? "text-white font-bold" : "text-gray-700"}>{a.app_version ? `v${a.app_version}` : "—"}</span>
+                          {a.app_update_id === "embedded" && <span className="text-[11px] text-gray-500">no update yet</span>}
+                          <span className={`text-[11px] font-bold ${pushOn ? "text-green-400" : a.push_status === "granted" ? "text-amber-300" : "text-gray-500"}`}>
+                            {pushOn ? "🔔 on" : a.push_status === "granted" ? "🔔 broken" : a.push_status === "denied" ? "🔕 off" : a.push_status === "undetermined" ? "🔕 never asked" : "🔕 unknown"}
+                          </span>
+                        </div>
+                      )
+                    })()}
+                  </td>
+                  <td className="px-6 py-4">
                     {u.banned
                       ? <span className="bg-red-500/10 text-red-400 text-xs font-bold px-2 py-1 rounded-full">Banned</span>
                       : (u as any).suspended_until && new Date((u as any).suspended_until) > new Date()
@@ -277,7 +315,7 @@ export default async function Users({ searchParams }: { searchParams: { q?: stri
               )
             })}
             {users?.length === 0 && (
-              <tr><td colSpan={9} className="px-6 py-12 text-center text-gray-600">No users found</td></tr>
+              <tr><td colSpan={10} className="px-6 py-12 text-center text-gray-600">No users found</td></tr>
             )}
           </tbody>
         </table>

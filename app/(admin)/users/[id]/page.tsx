@@ -555,6 +555,31 @@ export default async function UserDetail({ params }: { params: { id: string } })
             </span>
           </div>
         </div>
+
+        {/* App version + notifications (filled in by the app on every open) */}
+        {(() => {
+          const u = user as any
+          const pushOk = u.push_status === "granted" && !u.push_error
+          const row = (label: string, value: any) => (
+            <div className="flex justify-between gap-3 text-sm"><span className="text-gray-500">{label}</span><span className="text-gray-200 text-right">{value}</span></div>
+          )
+          return (
+            <div className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-2xl p-5">
+              <p className="text-gray-500 text-xs uppercase tracking-wide mb-3">App &amp; notifications</p>
+              <div className="flex flex-col gap-2">
+                {row("Version", u.app_version ? <span className="font-bold text-white">{u.app_version}</span> : <span className="text-gray-600">not reported yet</span>)}
+                {row("Update", u.app_update_id === "embedded" ? "built-in (no update yet)" : u.app_update_at ? `${fmtDate(u.app_update_at, tz)} · ${fmtTime(u.app_update_at, tz)}` : "—")}
+                {row("Device", [u.device_model, u.os_version].filter(Boolean).join(" · ") || "—")}
+                {row("Last opened", u.app_seen_at ? `${fmtDate(u.app_seen_at, tz)} · ${fmtTime(u.app_seen_at, tz)}` : "—")}
+                {row("Notifications", <span className={pushOk ? "text-green-400 font-bold" : u.push_status === "granted" ? "text-amber-300 font-bold" : "text-red-400 font-bold"}>
+                  {u.push_status === "granted" ? (u.push_error ? "Allowed, but not working" : "On") : u.push_status === "denied" ? "Turned off" : u.push_status === "undetermined" ? "Never asked" : "Unknown"}
+                </span>)}
+                {row("Push token saved", u.push_token_at ? `${fmtDate(u.push_token_at, tz)} · ${fmtTime(u.push_token_at, tz)}` : "—")}
+                {u.push_error && <p className="text-xs text-amber-300/90 bg-amber-400/10 rounded-lg px-3 py-2 mt-1 break-words">Push error: {u.push_error}</p>}
+              </div>
+            </div>
+          )
+        })()}
       </div>
 
       {/* Profile Details */}
