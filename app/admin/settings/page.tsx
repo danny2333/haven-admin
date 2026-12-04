@@ -66,7 +66,12 @@ export default async function Settings() {
 
       <div className="flex flex-col gap-4 max-w-lg">
 
-        <MaintenanceModeCard initialEnabled={maintenanceEnabled} initialMessage={maintenanceMessage} />
+        <MaintenanceModeCard
+          initialEnabled={maintenanceEnabled}
+          initialMessage={maintenanceMessage}
+          initialExempt={settingsMap.maintenance_exempt ?? "testuser5"}
+          initialReadOnly={settingsMap.emergency_read_only === "true"}
+        />
 
         <BloomsCard
           initialEnabled={settingsMap.blooms_enabled === "true"}
