@@ -18,6 +18,7 @@ const NAV = [
   { href: "/admin/crashes",      label: "Crashes",        icon: "💥", countKey: "crashes" },
   { href: "/admin/analytics",    label: "Analytics",      icon: "📊" },
   { href: "/admin/activity",     label: "Activity",       icon: "📶" },
+  { href: "/admin/feed-health",  label: "Feed Health",    icon: "🧭" },
   { href: "/admin/referrals",    label: "Referrals",      icon: "🏆" },
   { href: "/admin/ambassadors",  label: "Ambassadors",    icon: "🎓" },
   { href: "/admin/broadcast",    label: "Broadcast DM",   icon: "💌" },
