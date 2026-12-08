@@ -3,6 +3,7 @@ import PostsCarousel from "@/components/PostsCarousel"
 import SendEmailModal from "@/components/SendEmailModal"
 import SuspendModal from "@/components/SuspendModal"
 import { fmtDate, fmtDateTime, fmtTime, getAdminTZ } from "@/lib/date"
+import { getUserInterests, TOPICS } from "@/lib/interests"
 import { supabase } from "@/lib/supabase"
 import { signPostsUrls, storagePathInPosts } from "@/lib/stories"
 import { purgeUserStorage } from "@/lib/userStorage"
@@ -233,6 +234,9 @@ export default async function UserDetail({ params }: { params: { id: string } })
     const profile = invitedProfiles?.find(p => p.id === inv.used_by)
     return profile ? { ...profile, code: inv.code as string, usedAt: inv.used_at as string | null } : null
   }).filter(Boolean) as { id: string; username: string; banned: boolean; created_at: string; code: string; usedAt: string | null }[]
+
+  // What they're into (topics of what they like, save, comment on, watch)
+  const taste = await getUserInterests(id).catch(() => null)
 
   // Get their public posts only — anonymous posts are private to the user
   const { data: posts } = await supabase
@@ -587,6 +591,55 @@ export default async function UserDetail({ params }: { params: { id: string } })
           )
         })()}
       </div>
+
+      {/* What they're into */}
+      {taste && (
+        <div className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-2xl p-5 mb-6">
+          <div className="flex items-baseline justify-between mb-4">
+            <p className="text-gray-500 text-xs uppercase tracking-wide">What they're into</p>
+            <p className="text-gray-600 text-xs">From {taste.actions} likes, saves, comments &amp; reposts · last 90 days</p>
+          </div>
+          {taste.top.length === 0 ? (
+            <p className="text-gray-500 text-sm">Not enough activity yet to tell.</p>
+          ) : (
+            <div className="space-y-2.5">
+              {taste.top.slice(0, 8).map(t => (
+                <div key={t.key} className="flex items-center gap-3">
+                  <span className="w-36 shrink-0 text-sm text-white truncate">{t.emoji} {t.label}</span>
+                  <div className="flex-1 h-2 rounded-full bg-[#2a2a2a] overflow-hidden">
+                    <div className="h-full rounded-full bg-[#e378ac]" style={{ width: `${Math.max(3, Math.round(t.share * 100))}%` }} />
+                  </div>
+                  <span className="w-10 text-right text-sm font-bold text-white tabular-nums">{Math.round(t.share * 100)}%</span>
+                  <span className="w-44 text-right text-xs text-gray-500 tabular-nums hidden md:inline">
+                    {[t.likes && `${t.likes} likes`, t.saves && `${t.saves} saves`, t.comments && `${t.comments} comments`].filter(Boolean).join(" · ") || "views"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+          {(taste.postsAbout.length > 0 || taste.notForThem.length > 0) && (
+            <div className="grid md:grid-cols-2 gap-4 mt-5 pt-4 border-t border-[#2a2a2a]">
+              {[
+                { title: "Posts about", items: taste.postsAbout.slice(0, 6).map(p => ({ k: p.key, n: p.count as number | null })) },
+                { title: "Not for them", items: taste.notForThem.slice(0, 6).map(k => ({ k, n: null as number | null })) },
+              ].map(g => (
+                <div key={g.title}>
+                  <p className="text-gray-600 text-xs mb-2">{g.title}</p>
+                  {g.items.length === 0 ? <p className="text-gray-600 text-xs">—</p> : (
+                    <div className="flex flex-wrap gap-1.5">
+                      {g.items.map(({ k, n }) => (
+                        <span key={k} className="text-xs px-2.5 py-1 rounded-full bg-[#2a2a2a] text-gray-200">
+                          {TOPICS[k]?.emoji} {TOPICS[k]?.label}{n ? ` · ${n}` : ""}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Profile Details */}
       <div className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-2xl p-5 mb-6">
