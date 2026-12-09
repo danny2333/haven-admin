@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth"
 import { supabase } from "@/lib/supabase"
 import { fmtDate, fmtTime, getAdminTZ } from "@/lib/date"
 import { revalidatePath } from "next/cache"
@@ -55,6 +56,7 @@ const FILTERS = [
 
 async function deletePost(id: string) {
   "use server"
+  await requireAdmin()
   const { data: post } = await supabase.from("posts").select("image_url, voice_url").eq("id", id).single()
   if (post?.image_url) {
     const extractUrls = (raw: string) => {
@@ -78,6 +80,7 @@ async function deletePost(id: string) {
 
 async function removeVoice(id: string, voiceUrl: string) {
   "use server"
+  await requireAdmin()
   const marker = "/object/public/voice-notes/"
   const idx = voiceUrl.indexOf(marker)
   if (idx !== -1) await supabase.storage.from("voice-notes").remove([voiceUrl.slice(idx + marker.length).split("?")[0]])

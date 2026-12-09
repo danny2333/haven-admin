@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth"
 import Link from "next/link"
 import { supabase } from "@/lib/supabase"
 import { fmtDate, getAdminTZ } from "@/lib/date"
@@ -5,6 +6,7 @@ import { revalidatePath } from "next/cache"
 
 async function deleteCommunity(id: string) {
   "use server"
+  await requireAdmin()
   const { data: posts } = await supabase
     .from("community_posts")
     .select("id")

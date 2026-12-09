@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth"
 import DMUserModal from "@/components/DMUserModal"
 import PostsCarousel from "@/components/PostsCarousel"
 import SendEmailModal from "@/components/SendEmailModal"
@@ -23,6 +24,7 @@ const parseImageUrls = (raw: string | null): string[] => {
 
 async function banUser(userId: string, reason: string) {
   "use server"
+  await requireAdmin()
   await Promise.all([
     supabase.from("profiles").update({
       banned: true,
@@ -40,6 +42,7 @@ async function banUser(userId: string, reason: string) {
 
 async function unbanUser(userId: string) {
   "use server"
+  await requireAdmin()
   await supabase.from("profiles").update({
     banned: false,
     ban_reason: null,
@@ -53,6 +56,7 @@ async function unbanUser(userId: string) {
 
 async function suspendUser(userId: string, suspendedUntil: string, reason: string) {
   "use server"
+  await requireAdmin()
   await supabase.from("profiles").update({
     suspended_until: suspendedUntil,
     suspension_reason: reason,
@@ -65,6 +69,7 @@ async function suspendUser(userId: string, suspendedUntil: string, reason: strin
 
 async function unsuspendUser(userId: string) {
   "use server"
+  await requireAdmin()
   await supabase.from("profiles").update({
     suspended_until: null,
     suspension_reason: null,
@@ -76,12 +81,14 @@ async function unsuspendUser(userId: string) {
 
 async function setBadge(userId: string, field: "is_verified" | "is_ambassador", value: boolean) {
   "use server"
+  await requireAdmin()
   await supabase.from("profiles").update({ [field]: value }).eq("id", userId)
   revalidatePath(`/admin/users/${userId}`)
 }
 
 async function dmUser(targetUserId: string, message: string): Promise<{ error?: string }> {
   "use server"
+  await requireAdmin()
   // Look up the havenofficial account to send as
   const { data: sender } = await supabase
     .from("profiles")
@@ -136,6 +143,7 @@ async function dmUser(targetUserId: string, message: string): Promise<{ error?: 
 
 async function deletePost(postId: string, userId: string) {
   "use server"
+  await requireAdmin()
   await supabase.from("posts").delete().eq("id", postId)
   revalidatePath(`/admin/users/${userId}`)
   revalidatePath("/admin/users")
@@ -143,6 +151,7 @@ async function deletePost(postId: string, userId: string) {
 
 async function deleteUserAccount(userId: string) {
   "use server"
+  await requireAdmin()
   // Delete unused invite codes first (used codes keep their referential history)
   await supabase.from("invite_codes").delete().eq("created_by", userId).is("used_by", null)
   // Remove their uploaded files (stories, chapter covers, photos, voice notes)
@@ -170,6 +179,7 @@ async function deleteUserAccount(userId: string) {
 
 async function giveUserCodes(userId: string, count: number) {
   "use server"
+  await requireAdmin()
   const CHARS = "ABCDEFGHJKLMNPQRTUVWXYZ2346789"
   const randomCode = () => {
     const bytes = new Uint8Array(8)
@@ -300,6 +310,7 @@ export default async function UserDetail({ params }: { params: { id: string } })
   // Scoped delete action — bound to this user's page revalidation
   const deleteUserPost = async (postId: string) => {
     "use server"
+    await requireAdmin()
     await supabase.from("posts").delete().eq("id", postId)
     revalidatePath(`/admin/users/${id}`)
     revalidatePath("/admin/users")
@@ -321,6 +332,7 @@ export default async function UserDetail({ params }: { params: { id: string } })
 
   const deleteChapter = async (chapterId: string) => {
     "use server"
+    await requireAdmin()
     const { data: ch } = await supabase.from("story_highlights").select("cover_url").eq("id", chapterId).maybeSingle()
     const coverPath = storagePathInPosts(ch?.cover_url)
     if (coverPath) await supabase.storage.from("Posts").remove([coverPath])
@@ -331,6 +343,7 @@ export default async function UserDetail({ params }: { params: { id: string } })
 
   const removeChapterCover = async (chapterId: string) => {
     "use server"
+    await requireAdmin()
     const { data: ch } = await supabase.from("story_highlights").select("cover_url").eq("id", chapterId).maybeSingle()
     const coverPath = storagePathInPosts(ch?.cover_url)
     if (coverPath) await supabase.storage.from("Posts").remove([coverPath])
@@ -340,6 +353,7 @@ export default async function UserDetail({ params }: { params: { id: string } })
 
   const deleteInviteCode = async (code: string) => {
     "use server"
+    await requireAdmin()
     await supabase.from("invite_codes").delete().eq("code", code)
     revalidatePath(`/admin/users/${id}`)
   }
@@ -470,6 +484,7 @@ export default async function UserDetail({ params }: { params: { id: string } })
             ) : (
               <form action={async (formData: FormData) => {
                 "use server"
+                await requireAdmin()
                 const reason = formData.get("reason") as string
                 await banUser(id, reason || "Banned by admin")
               }} className="flex flex-col gap-2">
@@ -486,6 +501,7 @@ export default async function UserDetail({ params }: { params: { id: string } })
             {/* Delete account */}
             <form action={async () => {
               "use server"
+              await requireAdmin()
               await deleteUserAccount(id)
             }}>
               <button className="bg-red-900/20 hover:bg-red-900/40 text-red-500 border border-red-900/40 font-bold px-5 py-2.5 rounded-xl text-sm transition w-full">

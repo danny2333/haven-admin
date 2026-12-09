@@ -1,5 +1,6 @@
 "use server"
 
+import { requireAdmin } from "@/lib/auth"
 import { supabase } from "@/lib/supabase"
 import { fmtDate, getAdminTZ } from "@/lib/date"
 import { broadcastPush } from "@/lib/pushBroadcast"
@@ -37,6 +38,7 @@ export type ReferralRow = {
 }
 
 export async function getAmbassadorReferrals(ambassadorId: string): Promise<{ data: ReferralRow[]; error: string | null }> {
+  await requireAdmin()
   const { data, error } = await supabase.rpc("ambassador_referral_status", { p_ambassador_id: ambassadorId })
   if (error) return { data: [], error: error.message }
   return { data: (data ?? []) as ReferralRow[], error: null }
@@ -52,6 +54,7 @@ export type ProfileSuggestion = {
 // Typeahead for the "make ambassador" form — excludes people who are
 // already ambassadors so the list only ever shows people you can actually assign.
 export async function searchProfiles(query: string): Promise<ProfileSuggestion[]> {
+  await requireAdmin()
   const q = query.trim().replace(/^@/, "")
   if (q.length < 2) return []
 
@@ -70,6 +73,7 @@ export async function searchProfiles(query: string): Promise<ProfileSuggestion[]
 }
 
 export async function createAmbassador(formData: FormData): Promise<{ error: string | null }> {
+  await requireAdmin()
   const username = (formData.get("username") as string)?.trim().replace(/^@/, "")
   const campus = (formData.get("campus") as string)?.trim() || null
   const payoutMethod = (formData.get("payout_method") as string) || null
@@ -118,6 +122,7 @@ export async function createAmbassador(formData: FormData): Promise<{ error: str
 }
 
 export async function updateAmbassador(id: string, formData: FormData): Promise<{ error: string | null }> {
+  await requireAdmin()
   const campus = (formData.get("campus") as string)?.trim() || null
   const payoutMethod = (formData.get("payout_method") as string) || null
   const payoutHandle = (formData.get("payout_handle") as string)?.trim() || null
@@ -141,6 +146,7 @@ export async function setAmbassadorStatus(
   status: "active" | "paused" | "removed",
   removalReason: string | null,
 ): Promise<{ error: string | null }> {
+  await requireAdmin()
   const update: Record<string, unknown> = { status }
   if (status === "removed") {
     update.removal_reason = removalReason || "left"
@@ -181,6 +187,7 @@ export async function markAmbassadorPaid(
   payoutMonth: string, // "YYYY-MM-01"
   payoutReference: string,
 ): Promise<{ error: string | null }> {
+  await requireAdmin()
   const tz = await getAdminTZ()
 
   const { data: ambassador, error: ambError } = await supabase

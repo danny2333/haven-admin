@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth"
 import { supabase } from "@/lib/supabase"
 import { fmtDate, fmtTime, getAdminTZ } from "@/lib/date"
 import { broadcastPush } from "@/lib/pushBroadcast"
@@ -5,6 +6,7 @@ import { revalidatePath } from "next/cache"
 
 async function createAnnouncement(formData: FormData) {
   "use server"
+  await requireAdmin()
   const title = (formData.get("title") as string)?.trim()
   const message = (formData.get("message") as string)?.trim()
   const type = (formData.get("type") as string) || "info"
@@ -16,12 +18,14 @@ async function createAnnouncement(formData: FormData) {
 
 async function toggleAnnouncement(id: string, current: boolean) {
   "use server"
+  await requireAdmin()
   await supabase.from("announcements").update({ is_active: !current }).eq("id", id)
   revalidatePath("/admin/announcements")
 }
 
 async function deleteAnnouncement(id: string) {
   "use server"
+  await requireAdmin()
   await supabase.from("announcements").delete().eq("id", id)
   revalidatePath("/admin/announcements")
 }

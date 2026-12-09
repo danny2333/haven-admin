@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth"
 import { supabase } from "@/lib/supabase"
 import { revalidatePath } from "next/cache"
 import { getAdminTZ } from "@/lib/date"
@@ -26,6 +27,7 @@ const TIMEZONES = [
 
 async function saveTZ(formData: FormData) {
   "use server"
+  await requireAdmin()
   const tz = formData.get("tz") as string
   if (!tz) return
 

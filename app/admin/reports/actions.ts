@@ -1,5 +1,6 @@
 "use server"
 
+import { requireAdmin } from "@/lib/auth"
 import { supabase } from "@/lib/supabase"
 import { fmtDateTime, getAdminTZ } from "@/lib/date"
 import { deleteStory, parseStoryContent, storagePathInPosts } from "@/lib/stories"
@@ -31,6 +32,7 @@ export async function resolveReport(
   communityPostId: string | null = null,
   storyId: string | null = null,
 ): Promise<{ error: string | null }> {
+  await requireAdmin()
   const tz = await getAdminTZ()
   try {
     // Fetch the content BEFORE deleting so we can include it in the warning email
@@ -225,6 +227,7 @@ export async function escalateReport(
   reportId: string,
   priority: string,
 ): Promise<{ error: string | null }> {
+  await requireAdmin()
   try {
     const { error } = await supabase.from("reports").update({ priority }).eq("id", reportId)
     if (error) throw new Error(error.message)
@@ -238,6 +241,7 @@ export async function escalateReport(
 export async function dismissReport(
   reportId: string,
 ): Promise<{ error: string | null }> {
+  await requireAdmin()
   try {
     const { error } = await supabase.from("reports").update({ status: "dismissed" }).eq("id", reportId)
     if (error) throw new Error(error.message)

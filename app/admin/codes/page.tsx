@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth"
 import CodesTable from "@/components/CodesTable"
 import Link from "next/link"
 import { supabase } from "@/lib/supabase"
@@ -5,6 +6,7 @@ import { revalidatePath } from "next/cache"
 
 async function generateCodes(formData: FormData) {
   "use server"
+  await requireAdmin()
   const count = Math.min(Math.max(parseInt(formData.get("count") as string) || 10, 1), 200)
   const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
   const CHARS = "ABCDEFGHJKLMNPQRTUVWXYZ2346789"
@@ -25,12 +27,14 @@ async function generateCodes(formData: FormData) {
 
 async function deleteCode(id: string) {
   "use server"
+  await requireAdmin()
   await supabase.from("invite_codes").delete().eq("id", id)
   revalidatePath("/admin/codes")
 }
 
 async function deleteAllUnused() {
   "use server"
+  await requireAdmin()
   // Only delete unused codes that have already expired — never valid future codes
   await supabase
     .from("invite_codes")
@@ -43,6 +47,7 @@ async function deleteAllUnused() {
 
 async function deleteAllExpired() {
   "use server"
+  await requireAdmin()
   // used_by alone isn't enough — it gets cleared to null if the redeemer's
   // account is later deleted, but used_at stays set as the permanent record
   // that the code really was used. Checking only used_by could delete a

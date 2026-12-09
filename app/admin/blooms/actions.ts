@@ -1,5 +1,6 @@
 "use server"
 
+import { requireAdmin } from "@/lib/auth"
 import { supabase } from "@/lib/supabase"
 import { revalidatePath } from "next/cache"
 
@@ -20,6 +21,7 @@ async function callBloom(body: Record<string, unknown>) {
 }
 
 export async function deleteBloom(videoId: string): Promise<{ error: string | null }> {
+  await requireAdmin()
   const { ok, data } = await callBloom({ action: "admin_delete", videoId })
   if (!ok) return { error: data?.error || "Delete failed" }
   revalidatePath("/admin/blooms")
@@ -27,6 +29,7 @@ export async function deleteBloom(videoId: string): Promise<{ error: string | nu
 }
 
 export async function recheckBloomUpload(videoId: string): Promise<{ error: string | null; status?: string }> {
+  await requireAdmin()
   const { ok, data } = await callBloom({ action: "admin_check", videoId })
   if (!ok) return { error: data?.error || "Check failed" }
   revalidatePath("/admin/blooms")
@@ -35,6 +38,7 @@ export async function recheckBloomUpload(videoId: string): Promise<{ error: stri
 
 // Hide = archive (reversible): disappears for everyone except the owner
 export async function setBloomHidden(postId: string, hidden: boolean): Promise<{ error: string | null }> {
+  await requireAdmin()
   const { error } = await supabase.from("posts").update({ archived_at: hidden ? new Date().toISOString() : null }).eq("id", postId)
   if (error) return { error: error.message }
   revalidatePath("/admin/blooms")
@@ -42,6 +46,7 @@ export async function setBloomHidden(postId: string, hidden: boolean): Promise<{
 }
 
 export async function getBunnyStats(): Promise<{ views: number; watchSeconds: number } | null> {
+  await requireAdmin()
   const { ok, data } = await callBloom({ action: "admin_stats" })
   return ok ? data : null
 }

@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth"
 import { supabase } from "@/lib/supabase"
 import { fmtDateTime, getAdminTZ } from "@/lib/date"
 import { sendApprovalEmail } from "@/lib/email"
@@ -5,12 +6,14 @@ import { revalidatePath } from "next/cache"
 
 async function updateWaitlist(id: string, status: string) {
   "use server"
+  await requireAdmin()
   await supabase.from("waitlist").update({ status }).eq("id", id)
   revalidatePath("/admin/waitlist", "page")
 }
 
 async function resendApprovalEmail(id: string) {
   "use server"
+  await requireAdmin()
   const { data: entry } = await supabase
     .from("waitlist")
     .select("email, name")
@@ -45,6 +48,7 @@ async function resendApprovalEmail(id: string) {
 
 async function approveAndGenerateCode(id: string) {
   "use server"
+  await requireAdmin()
   const CHARS = "ABCDEFGHJKLMNPQRTUVWXYZ2346789"
   let code = ""
   for (let i = 0; i < 8; i++) {

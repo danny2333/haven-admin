@@ -1,5 +1,6 @@
 "use server"
 
+import { requireAdmin } from "@/lib/auth"
 import { supabase } from "@/lib/supabase"
 import { withAnonReplyAuthors } from "@/lib/anonAuthors"
 
@@ -21,6 +22,7 @@ export type PostReply = {
 // never at the row level. Service role bypasses RLS entirely, so this is
 // just a plain join: no de-anonymization RPC needed or available.
 export async function getPostReplies(postId: string): Promise<{ data: PostReply[]; error: string | null }> {
+  await requireAdmin()
   const { data, error } = await supabase
     .from("replies")
     .select("id, content, voice_url, created_at, user_id, parent_reply_id, profiles(username, display_name, avatar_url, email)")

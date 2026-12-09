@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth"
 import { supabase } from "@/lib/supabase"
 import { fmtDate, fmtTime, getAdminTZ } from "@/lib/date"
 import { deleteStory, parseStoryContent, signPostsUrls } from "@/lib/stories"
@@ -61,6 +62,7 @@ function firstImage(raw: string | null | undefined): string | null {
 
 async function removeStory(id: string) {
   "use server"
+  await requireAdmin()
   await deleteStory(id)
   revalidatePath("/admin/dailies")
 }

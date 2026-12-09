@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth"
 import { fmtDate, fmtTime, getAdminTZ } from "@/lib/date"
 import { supabase } from "@/lib/supabase"
 import { revalidatePath } from "next/cache"
@@ -7,12 +8,14 @@ export const revalidate = 0
 
 async function resolveCrash(id: string, resolved: boolean) {
   "use server"
+  await requireAdmin()
   await supabase.from("crash_reports").update({ resolved }).eq("id", id)
   revalidatePath("/admin/crashes", "page")
 }
 
 async function deleteCrash(id: string) {
   "use server"
+  await requireAdmin()
   await supabase.from("crash_reports").delete().eq("id", id)
   revalidatePath("/admin/crashes", "page")
 }

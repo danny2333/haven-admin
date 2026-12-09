@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth"
 import { supabase } from "@/lib/supabase"
 import { hiddenAnonContentOf } from "@/lib/anonAuthors"
 import { fmtDate, fmtTime, getAdminTZ, localDayStart } from "@/lib/date"
@@ -10,6 +11,7 @@ export const revalidate = 0
 
 async function deleteUser(userId: string) {
   "use server"
+  await requireAdmin()
 
   const log = (step: string, error: any) => {
     if (error) console.error(`deleteUser [${step}]:`, JSON.stringify(error))

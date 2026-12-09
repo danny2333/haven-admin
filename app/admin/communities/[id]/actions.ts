@@ -1,9 +1,11 @@
 "use server"
 
+import { requireAdmin } from "@/lib/auth"
 import { supabase } from "@/lib/supabase"
 import { revalidatePath } from "next/cache"
 
 export async function deleteCommunityPost(postId: string, communityId: string): Promise<{ error: string | null }> {
+  await requireAdmin()
   try {
     await supabase.from("community_post_votes").delete().eq("post_id", postId)
     await supabase.from("community_replies").delete().eq("post_id", postId)
@@ -17,6 +19,7 @@ export async function deleteCommunityPost(postId: string, communityId: string): 
 }
 
 export async function removeMember(userId: string, communityId: string): Promise<{ error: string | null }> {
+  await requireAdmin()
   try {
     const { error } = await supabase
       .from("community_members")
